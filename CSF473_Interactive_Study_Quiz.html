@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSF 473: Data Analytics & Visualization — Interactive Study Quiz</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #d1d5db;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --primary-text: #0f766e;
+      --correct-bg: #ecfdf5;
+      --correct-border: #10b981;
+      --correct-text: #065f46;
+      --wrong-bg: #fef2f2;
+      --wrong-border: #ef4444;
+      --wrong-text: #991b1b;
+      --alert-bg: #0f172a;
+      --alert-text: #f8fafc;
+      --alert-accent: #2dd4bf;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    body.dark-theme {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --primary-text: #5eead4;
+      --correct-bg: rgba(16, 185, 129, 0.16);
+      --correct-border: #10b981;
+      --correct-text: #6ee7b7;
+      --wrong-bg: rgba(239, 68, 68, 0.16);
+      --wrong-border: #ef4444;
+      --wrong-text: #fca5a5;
+      --alert-bg: #1e293b;
+      --alert-text: #f8fafc;
+      --alert-accent: #5eead4;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Every-Visit Theme Alert Banner & Modal Overlay */
+    .visit-alert-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 9999;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .visit-alert-backdrop.hidden {
+      display: none;
+    }
+
+    .visit-alert-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      max-width: 460px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .visit-alert-header {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .visit-alert-icon {
+      font-size: 1.5rem;
+    }
+
+    .visit-alert-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .visit-alert-body {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .visit-alert-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    /* Persistent Top Theme Notice Strip */
+    .theme-strip {
+      background: var(--alert-bg);
+      color: var(--alert-text);
+      text-align: center;
+      font-size: 0.85rem;
+      padding: 0.45rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .theme-strip button {
+      background: transparent;
+      color: var(--alert-accent);
+      border: 1px solid var(--alert-accent);
+      border-radius: 999px;
+      padding: 0.15rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-strip button:hover {
+      background: var(--alert-accent);
+      color: #0f172a;
+    }
+
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .global-stats {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 0.48rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1120px;
+      margin: 1.5rem auto 4rem;
+      padding: 0 1.25rem;
+    }
+
+    /* Module Tabs */
+    .module-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .module-tab {
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem 0.95rem;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .module-tab:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .module-tab.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .tab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.25rem;
+    }
+
+    .tab-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary-text);
+    }
+
+    .tab-score {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .tab-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    /* Module Overview Card */
+    .module-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .module-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+
+    .module-banner h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 0.2rem;
+    }
+
+    .module-banner p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .module-metrics {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .metric-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 0.95rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Question Cards */
+    .questions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease;
+    }
+
+    .q-card.answered-correct {
+      border-left: 5px solid var(--correct-border);
+    }
+
+    .q-card.answered-wrong {
+      border-left: 5px solid var(--wrong-border);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .q-num {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary-text);
+      background: var(--primary-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .q-topic {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .q-stem {
+      font-size: 1.03rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 720px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-align: left;
+      width: 100%;
+      padding: 0.72rem 0.9rem;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.93rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+
+    .option-btn.opt-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 700;
+    }
+
+    .option-btn.opt-correct .opt-letter {
+      background: var(--correct-border);
+      border-color: var(--correct-border);
+      color: #ffffff;
+    }
+
+    .option-btn.opt-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      font-weight: 700;
+    }
+
+    .option-btn.opt-wrong .opt-letter {
+      background: var(--wrong-border);
+      border-color: var(--wrong-border);
+      color: #ffffff;
+    }
+
+    /* Immediate Feedback & Explanation Box */
+    .feedback-box {
+      margin-top: 0.95rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.91rem;
+      border: 1px solid var(--border);
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .feedback-box.fb-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .feedback-box.fb-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .fb-status {
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .fb-correct .fb-status {
+      color: var(--correct-text);
+    }
+
+    .fb-wrong .fb-status {
+      color: var(--wrong-text);
+    }
+
+    .fb-answer {
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .fb-explain {
+      color: var(--text);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--text-muted);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Every-Visit Theme Alert Modal (Shown on every page visit) -->
+  <div id="visitAlertModal" class="visit-alert-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="visitAlertTitle">
+    <div class="visit-alert-box">
+      <div class="visit-alert-header">
+        <span class="visit-alert-icon">🌗</span>
+        <h2 id="visitAlertTitle" class="visit-alert-title">Display Theme Tip</h2>
+      </div>
+      <p class="visit-alert-body">
+        Welcome to the <strong>CSF 473 Study Quiz</strong>! You can switch between <strong>Dark Mode</strong> and <strong>Light Mode</strong> at any time using the theme toggle button in the top bar.
+      </p>
+      <div class="visit-alert-actions">
+        <button type="button" class="btn" id="alertSwitchThemeBtn">Switch Theme Now</button>
+        <button type="button" class="btn btn-primary" id="alertDismissBtn">Got It, Start Studying</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Notification Strip -->
+  <div class="theme-strip" role="region" aria-label="Theme switcher reminder">
+    <span>💡 Tip: Switch between Dark and Light theme anytime for comfortable studying.</span>
+    <button type="button" id="stripThemeBtn">Toggle Dark / Light Mode</button>
+  </div>
+
+  <!-- Sticky Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>CSF 473: Data Analytics &amp; Visualization</h1>
+        <p>5 Modules &bull; 40 Questions per Module (200 MCQs Total)</p>
+      </div>
+      <div class="header-controls">
+        <div class="global-stats" id="globalStats">Overall Score: 0 / 200 (0%)</div>
+        <button type="button" class="btn" id="themeToggleBtn" aria-label="Toggle Dark and Light Theme">🌙 Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Module Selector Tabs -->
+    <section class="module-tabs" id="moduleTabs" aria-label="Course Modules"></section>
+
+    <!-- Active Module Summary & Filters -->
+    <section class="module-banner" id="moduleBanner"></section>
+
+    <!-- Questions Container -->
+    <section class="questions-list" id="questionsList" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const QUIZ_DATA = [{"id": "module_1", "badge": "Module 1", "title": "Unit 1: Foundations of Data Analytics", "description": "Concept & scope, 4 types of analytics, data-analytic thinking, confounders, CRISP-DM lifecycle, and KPIs.", "questions": [{"num": 1, "topic": "Concept & Scope", "q": "What is the primary goal of data analytics?", "options": ["Turn data into actionable insight", "Collect the largest possible databases", "Replace all human business judgment", "Archive raw transactional records"], "answer": 0, "explanation": "Data analytics collects, cleans, analyses, and interprets data to turn raw facts into useful insight that supports better decisions."}, {"num": 2, "topic": "Data-to-Decision Chain", "q": "In the retail shop example, what represents 'information'?", "options": ["Weekly sales totals", "Raw daily sales receipts", "Noticing a month-end sales dip", "Running month-end promotions"], "answer": 0, "explanation": "Raw daily records are data; organising and summarising them into weekly sales totals creates information."}, {"num": 3, "topic": "Data-to-Decision Chain", "q": "Noticing that retail sales dip at month-end is an example of:", "options": ["Raw data", "Information", "Insight", "Action"], "answer": 2, "explanation": "An insight is a meaningful, useful pattern or root cause discovered from summarised information."}, {"num": 4, "topic": "Data-to-Decision Chain", "q": "Launching a month-end discount campaign after spotting a sales drop is:", "options": ["Data collection", "Action", "Statistical inference", "Information storage"], "answer": 1, "explanation": "Action is the final stage of the analytics chain where a concrete decision is taken based on an insight."}, {"num": 5, "topic": "Related Fields", "q": "Which field focuses primarily on inference and uncertainty from samples?", "options": ["Business intelligence", "Data engineering", "Database administration", "Statistics"], "answer": 3, "explanation": "Statistics focuses on inference and uncertainty, testing whether an observed difference is real or due to chance."}, {"num": 6, "topic": "Related Fields", "q": "Which field focuses mainly on reporting and dashboards about past performance?", "options": ["Machine learning", "Business intelligence", "Prescriptive optimisation", "Experimental design"], "answer": 1, "explanation": "Business intelligence (BI) centres on historical reporting, scorecards, and dashboards answering what happened."}, {"num": 7, "topic": "Related Fields", "q": "Which field builds algorithms that automatically learn patterns from data?", "options": ["Machine learning", "Business intelligence", "Descriptive statistics", "Data governance"], "answer": 0, "explanation": "Machine learning builds algorithms that learn patterns from data, such as classifying whether a transaction is fraudulent."}, {"num": 8, "topic": "Statistical Inference", "q": "Using a sample of 500 households to estimate city-wide income is called:", "options": ["Data wrangling", "Statistical inference", "Prescriptive simulation", "Dimensionality reduction"], "answer": 1, "explanation": "Statistical inference uses data from a manageable sample to draw conclusions or make estimates about a larger population."}, {"num": 9, "topic": "Ghanaian Context", "q": "How do Ghanaian mobile money operators use analytics operationally?", "options": ["Eliminate all physical cash agents", "Set national electricity tariffs", "Replace census surveys entirely", "Detect fraud and plan agent float"], "answer": 3, "explanation": "Mobile money analytics flags unusual transaction patterns for fraud and optimises agent locations and cash float."}, {"num": 10, "topic": "Ghanaian Context", "q": "Which data combination guides cocoa and maize planting decisions in Ghana?", "options": ["Hospital admissions and tax logs", "Traffic lights and mobile airtime", "Rainfall, price, and yield data", "School attendance and exam grades"], "answer": 2, "explanation": "In Ghanaian agriculture, combining rainfall, market price, and yield data supports planting and selling decisions."}, {"num": 11, "topic": "Forms of Data", "q": "How is a relational database table with fixed columns classified?", "options": ["Semi-structured data", "Unstructured data", "Structured data", "Qualitative metadata"], "answer": 2, "explanation": "Structured data is organised into rigid tables with fixed fields, such as spreadsheets and relational databases."}, {"num": 12, "topic": "Forms of Data", "q": "JSON files, XML documents, and system logs are examples of:", "options": ["Structured data", "Unstructured data", "Primary physical data", "Semi-structured data"], "answer": 3, "explanation": "Semi-structured data contains tags or markers without a rigid relational table layout."}, {"num": 13, "topic": "Forms of Data", "q": "Call-centre audio recordings, images, and social media videos are:", "options": ["Structured data", "Unstructured data", "Semi-structured data", "Tabular registry data"], "answer": 1, "explanation": "Unstructured data has no predefined schema or tabular structure and requires specialised text, audio, or vision tools."}, {"num": 14, "topic": "Forms of Data", "q": "Customer opinions and open-ended product reviews are classified as:", "options": ["Quantitative data", "Continuous numeric data", "Relational primary keys", "Qualitative data"], "answer": 3, "explanation": "Qualitative data captures non-numeric categories, descriptions, and opinions rather than numeric measurements."}, {"num": 15, "topic": "Sources of Data", "q": "Datasets published by the Ghana Statistical Service are, to a student researcher:", "options": ["Secondary data", "Primary data", "Real-time sensor data", "Experimental field data"], "answer": 0, "explanation": "Secondary data was collected previously by another organisation (such as GSS or the World Bank) for its own purpose."}, {"num": 16, "topic": "Four Types of Analytics", "q": "Which type of analytics answers the question 'What happened?'", "options": ["Diagnostic analytics", "Predictive analytics", "Descriptive analytics", "Prescriptive analytics"], "answer": 2, "explanation": "Descriptive analytics summarises historical data using totals, averages, percentages, and dashboards."}, {"num": 17, "topic": "Four Types of Analytics", "q": "Which type of analytics answers the question 'Why did it happen?'", "options": ["Descriptive analytics", "Diagnostic analytics", "Predictive analytics", "Prescriptive analytics"], "answer": 1, "explanation": "Diagnostic analytics investigates root causes using drill-down, comparison, segmentation, and correlation."}, {"num": 18, "topic": "Four Types of Analytics", "q": "Which type of analytics answers the question 'What is likely to happen?'", "options": ["Descriptive analytics", "Diagnostic analytics", "Predictive analytics", "Prescriptive analytics"], "answer": 2, "explanation": "Predictive analytics uses historical patterns (regression, classification, forecasting) to estimate future outcomes or risks."}, {"num": 19, "topic": "Four Types of Analytics", "q": "Which type of analytics answers the question 'What action should we take?'", "options": ["Descriptive analytics", "Diagnostic analytics", "Prescriptive analytics", "Predictive analytics"], "answer": 2, "explanation": "Prescriptive analytics recommends optimal decisions under constraints using optimisation, simulation, and decision rules."}, {"num": 20, "topic": "Analytics Ladder", "q": "On the analytics ladder, which type has the highest complexity and value?", "options": ["Prescriptive analytics", "Descriptive analytics", "Diagnostic analytics", "Predictive analytics"], "answer": 0, "explanation": "Prescriptive analytics sits at the top rung of the analytics ladder, turning forecasts and constraints into recommended actions."}, {"num": 21, "topic": "Four Types of Analytics", "q": "Finding that student registration fell 6% this semester is:", "options": ["Diagnostic analytics", "Predictive analytics", "Descriptive analytics", "Prescriptive analytics"], "answer": 2, "explanation": "Counting registrations and reporting a 6% drop describes what happened without explaining why."}, {"num": 22, "topic": "Four Types of Analytics", "q": "Discovering that registration dropped mainly among part-time students after an earlier fee deadline is:", "options": ["Diagnostic analytics", "Descriptive analytics", "Predictive analytics", "Prescriptive analytics"], "answer": 0, "explanation": "Drilling down into student segments to uncover the cause of the drop is diagnostic analytics."}, {"num": 23, "topic": "Four Types of Analytics", "q": "Estimating each student's probability of failing using attendance and quiz scores is:", "options": ["Predictive analytics", "Descriptive analytics", "Diagnostic analytics", "Prescriptive analytics"], "answer": 0, "explanation": "Generating a risk score or probability for a future exam outcome is predictive analytics."}, {"num": 24, "topic": "Four Types of Analytics", "q": "Allocating limited tutor hours across courses to minimise student failures is:", "options": ["Descriptive analytics", "Diagnostic analytics", "Predictive analytics", "Prescriptive analytics"], "answer": 3, "explanation": "Optimising scarce resources (tutor hours) under constraints to achieve an objective is prescriptive analytics."}, {"num": 25, "topic": "Mobile Money Scenario", "q": "In the mobile money agent scenario, forecasting 350 customers next week is:", "options": ["Descriptive analytics", "Predictive analytics", "Diagnostic analytics", "Prescriptive analytics"], "answer": 1, "explanation": "Projecting next week's customer demand and Thursday float depletion is predictive analytics."}, {"num": 26, "topic": "Mobile Money Scenario", "q": "Advising the mobile money agent to top up float on Thursday evening is:", "options": ["Prescriptive analytics", "Descriptive analytics", "Diagnostic analytics", "Predictive analytics"], "answer": 0, "explanation": "Recommending a concrete operational action (topping up float and adding Friday staff) is prescriptive analytics."}, {"num": 27, "topic": "Data-Analytic Thinking", "q": "What is the very first question in data-analytic thinking?", "options": ["Which software tool is newest?", "How many terabytes can we store?", "What decision needs to be made?", "Which chart looks most colourful?"], "answer": 2, "explanation": "Data-analytic thinking starts with the business problem and decision before choosing data or tools."}, {"num": 28, "topic": "Data-Analytic Thinking", "q": "According to the core principle 'Think in value and cost', an analysis should:", "options": ["Always use deep learning models", "Collect every available variable", "Ignore data collection expenses", "Cost less than the decision value"], "answer": 3, "explanation": "The expected benefit of an insight must outweigh the cost of gathering data and acting on the result."}, {"num": 29, "topic": "Correlation & Causation", "q": "In the umbrella sales and malaria example, what role does rainfall play?", "options": ["Dependent outcome", "Confounder", "Primary sampling unit", "Random noise variable"], "answer": 1, "explanation": "Rainfall is a hidden third factor (confounder) that independently increases both umbrella purchases and mosquito breeding."}, {"num": 30, "topic": "Common Pitfalls", "q": "Surveying only students active on social media to judge all students causes:", "options": ["Sampling bias", "Data leakage", "Overfitting", "Survivorship bias"], "answer": 0, "explanation": "Sampling bias occurs when the surveyed subset does not accurately represent the full target population."}, {"num": 31, "topic": "Common Pitfalls", "q": "Studying only successful startups while ignoring failed ones illustrates:", "options": ["Data leakage", "Confirmation bias", "Overfitting", "Survivorship bias"], "answer": 3, "explanation": "Survivorship bias happens when analysis examines only cases that passed a selection filter and ignores dropouts."}, {"num": 32, "topic": "Common Pitfalls", "q": "When a model memorises training data and performs poorly on new data, it suffers from:", "options": ["Data leakage", "Overfitting", "Survivorship bias", "Sampling bias"], "answer": 1, "explanation": "Overfitting occurs when a model captures noise in its training set rather than generalisable patterns."}, {"num": 33, "topic": "Common Pitfalls", "q": "Using a predictor variable that would not exist at prediction time is called:", "options": ["Confirmation bias", "Data leakage", "Survivorship bias", "Sampling bias"], "answer": 1, "explanation": "Data leakage gives the model information from the future or target label that is unavailable during real prediction."}, {"num": 34, "topic": "Common Pitfalls", "q": "Searching exclusively for evidence that supports an existing belief is:", "options": ["Data leakage", "Overfitting", "Survivorship bias", "Confirmation bias"], "answer": 3, "explanation": "Confirmation bias selectively gathers or interprets evidence to validate a preconceived assumption."}, {"num": 35, "topic": "CRISP-DM Lifecycle", "q": "What does the acronym CRISP-DM stand for?", "options": ["Cross-Industry Standard Process for Data Mining", "Centralised Repository for Integrated Statistical Data", "Computerised Reporting System for Decision Making", "Cross-Institutional Standard Protocol for Data Models"], "answer": 0, "explanation": "CRISP-DM stands for Cross-Industry Standard Process for Data Mining, the six-phase analytics project lifecycle."}, {"num": 36, "topic": "CRISP-DM Lifecycle", "q": "What is the correct order of the six phases in CRISP-DM?", "options": ["Data, Business, Modeling, Prep, Deploy, Eval", "Business, Prep, Data, Eval, Modeling, Deploy", "Business, Data, Prep, Modeling, Eval, Deploy", "Modeling, Data, Business, Prep, Eval, Deploy"], "answer": 2, "explanation": "The six phases are Business Understanding, Data Understanding, Data Preparation, Modeling, Evaluation, and Deployment."}, {"num": 37, "topic": "CRISP-DM Lifecycle", "q": "Why is the CRISP-DM lifecycle described as iterative?", "options": ["Projects can only run once without changes", "Each phase must be completed in one day", "Later findings send teams back to earlier phases", "Deployment always precedes data cleaning"], "answer": 2, "explanation": "Insights or errors discovered during modelling or evaluation frequently require revisiting data preparation or business goals."}, {"num": 38, "topic": "CRISP-DM Lifecycle", "q": "Which CRISP-DM phase typically consumes the largest share of project time?", "options": ["Deployment", "Business Understanding", "Final presentation", "Data Preparation"], "answer": 3, "explanation": "Cleaning records, handling missing values, joining sources, and engineering features in Data Preparation usually takes the most time."}, {"num": 39, "topic": "KPIs", "q": "Which type of KPI predicts future outcomes early enough to intervene?", "options": ["Lagging indicator", "Leading indicator", "Vanity metric", "Static baseline"], "answer": 1, "explanation": "Leading indicators (like class attendance) move before final outcomes, allowing timely intervention."}, {"num": 40, "topic": "KPIs", "q": "Counting total app downloads when almost nobody uses the app is an example of a:", "options": ["Leading indicator", "Lagging operational target", "Diagnostic root cause", "Vanity metric"], "answer": 3, "explanation": "A vanity metric looks impressive on paper but fails to guide concrete business decisions."}]}, {"id": "module_2", "badge": "Module 2", "title": "Unit 2: Data Acquisition, Sources and Ethics", "description": "Primary vs. secondary data, APIs & HTTP codes, sampling methods & sample size, metadata, data quality, and Ghana Act 843.", "questions": [{"num": 1, "topic": "Primary vs Secondary", "q": "What defines primary data?", "options": ["Downloaded from a public government portal", "Purchased from a third-party broker", "Collected first-hand for your specific question", "Extracted from last year's national census"], "answer": 2, "explanation": "Primary data is gathered directly by you (via surveys, interviews, sensors, or experiments) for your own research question."}, {"num": 2, "topic": "Primary vs Secondary", "q": "What is a major advantage of secondary data over primary data?", "options": ["Exact fit to brand-new questions", "Full control over question wording", "Guaranteed zero measurement errors", "Immediate availability and lower cost"], "answer": 3, "explanation": "Secondary data already exists, making it fast, inexpensive, and often collected at national scale."}, {"num": 3, "topic": "Ghanaian Data Sources", "q": "Which Ghanaian institution publishes the Ghana Living Standards Survey (GLSS)?", "options": ["Bank of Ghana", "Data Protection Commission", "Electoral Commission", "Ghana Statistical Service"], "answer": 3, "explanation": "The Ghana Statistical Service (GSS) conducts and publishes national censuses and household surveys such as GLSS."}, {"num": 4, "topic": "Primary vs Secondary", "q": "What is the recommended practical rule when choosing between primary and secondary data?", "options": ["Always run a new census first", "Check secondary data first, collect primary if needed", "Never use existing government datasets", "Ignore metadata before combining sources"], "answer": 1, "explanation": "Analysts search existing secondary sources first and collect costly primary data only when coverage or recency is insufficient."}, {"num": 5, "topic": "APIs", "q": "What does API stand for in data acquisition?", "options": ["Application Programming Interface", "Automated Public Internet", "Applied Parameter Integration", "Analytical Protocol Index"], "answer": 0, "explanation": "An Application Programming Interface (API) provides a structured way for software programs to request and exchange data."}, {"num": 6, "topic": "APIs", "q": "In what data format do modern web APIs most commonly return responses?", "options": ["DOCX", "MP4", "BMP", "JSON"], "answer": 3, "explanation": "Web APIs typically return structured or semi-structured responses in JSON (JavaScript Object Notation)."}, {"num": 7, "topic": "APIs", "q": "In the URL 'https://api.weather.com/v1/forecast?city=Accra&days=7', what is '?city=Accra&days=7'?", "options": ["Query parameters", "The base domain", "The HTTP status code", "The SSL certificate"], "answer": 0, "explanation": "Query parameters follow the '?' in an endpoint URL and filter or customise the requested resource."}, {"num": 8, "topic": "APIs", "q": "Which HTTP status code indicates that an API request succeeded?", "options": ["401", "200", "404", "429"], "answer": 1, "explanation": "HTTP status code 200 means OK/Success, indicating the server returned the requested data."}, {"num": 9, "topic": "APIs", "q": "Which HTTP status code means you have exceeded an API's rate limit?", "options": ["429", "200", "400", "404"], "answer": 0, "explanation": "HTTP 429 (Too Many Requests) signals that you have hit the provider's request cap and must slow down."}, {"num": 10, "topic": "APIs", "q": "Why should an analyst never commit an API key to a public code repository?", "options": ["It converts JSON into unstructured audio", "It automatically deletes local CSV files", "It disables HTTP 200 responses", "Others could steal and exhaust your quota"], "answer": 3, "explanation": "An API key identifies your account; exposing it publicly lets others hijack your usage quota or access."}, {"num": 11, "topic": "Data Acquisition Forms", "q": "Which acquisition route best fits unstructured social media posts or call recordings?", "options": ["Direct SQL relational table join", "Simple fixed-width spreadsheet import", "Text or speech processing pipelines", "Standard single-key lookup table"], "answer": 2, "explanation": "Unstructured data lacks fixed fields and requires natural language processing, speech transcription, or vision tools."}, {"num": 12, "topic": "Surveys & Sampling", "q": "What is a sampling frame?", "options": ["The actual list from which the sample is drawn", "The entire theoretical target population", "The final margin of error percentage", "The questionnaire pilot test group"], "answer": 0, "explanation": "A sampling frame is the concrete register or list (e.g., school roll) used to select sample members."}, {"num": 13, "topic": "Sampling Methods", "q": "Which sampling method gives every member an equal chance of selection like a lottery?", "options": ["Convenience sampling", "Quota judgement sampling", "Snowball referral sampling", "Simple random sampling"], "answer": 3, "explanation": "Simple random sampling selects n units purely by chance so every member has an equal, known probability."}, {"num": 14, "topic": "Sampling Methods", "q": "Selecting every 10th customer entering a bank after a random start is:", "options": ["Systematic sampling", "Cluster sampling", "Stratified sampling", "Convenience sampling"], "answer": 0, "explanation": "Systematic sampling orders the frame and picks every k-th element from a random starting point."}, {"num": 15, "topic": "Sampling Methods", "q": "Dividing schools into urban and rural strata and sampling from each guarantees:", "options": ["Zero travel cost across the country", "No need for any subgroup labels", "Elimination of all questionnaire bias", "Subgroup coverage and higher precision"], "answer": 3, "explanation": "Stratified sampling divides the population into homogeneous strata first so every key subgroup is accurately represented."}, {"num": 16, "topic": "Sampling Methods", "q": "Randomly selecting 10 schools and surveying every pupil inside them is:", "options": ["Cluster sampling", "Stratified sampling", "Simple random sampling", "Systematic sampling"], "answer": 0, "explanation": "Cluster sampling samples whole natural groups (clusters) first, reducing field travel costs for scattered populations."}, {"num": 17, "topic": "Sampling Methods", "q": "Why are non-probability convenience samples risky for statistical inference?", "options": ["They lack known selection probabilities and bias easily", "They require complex census registers", "They always cost more than full censuses", "They produce zero sampling variance"], "answer": 0, "explanation": "Convenience samples depend on who is easiest to reach, preventing valid generalisation to the broader population."}, {"num": 18, "topic": "Sample Size", "q": "In the sample size formula n = z^2 * p(1-p) / e^2, what value of p is used when unknown?", "options": ["0.05", "0.95", "0.5", "1.96"], "answer": 2, "explanation": "Setting p = 0.5 maximises p(1 - p) = 0.25, giving the most conservative (largest) required sample size."}, {"num": 19, "topic": "Sample Size", "q": "At 95% confidence (z = 1.96, p = 0.5), what sample size is needed for a 5% margin of error?", "options": ["97", "385", "500", "1,068"], "answer": 1, "explanation": "Computing (1.96^2 * 0.25) / 0.05^2 yields 384.16, which rounds up to 385 respondents."}, {"num": 20, "topic": "Sample Size", "q": "Halving the desired margin of error in a survey requires approximately:", "options": ["Quadrupling the sample size", "Halving the sample size", "Doubling the sample size", "Keeping the sample size unchanged"], "answer": 0, "explanation": "Because e is squared in the denominator (e^2), cutting margin of error in half multiplies n by four."}, {"num": 21, "topic": "Sample Size", "q": "For a very large population (e.g., 5 million vs. 10,000), required sample size:", "options": ["Increases by 500 times", "Must always equal 10% of N", "Changes very little", "Drops to fewer than 30"], "answer": 2, "explanation": "Under the finite population correction, sample size depends mainly on desired precision rather than total population size."}, {"num": 22, "topic": "Survey Questions", "q": "Why is 'Are you satisfied with the fees and the service?' a flawed survey question?", "options": ["It uses a concrete seven-day time frame", "It offers mutually exclusive answer choices", "It is double-barrelled, asking two things at once", "It avoids any subjective user opinion"], "answer": 2, "explanation": "Double-barrelled questions combine two separate issues into one item, making answers impossible to interpret cleanly."}, {"num": 23, "topic": "Survey Questions", "q": "Why should a survey questionnaire undergo a small pilot test before full launch?", "options": ["Eliminate the need for random sampling", "Satisfy Act 843 registration automatically", "Replace the need for a data dictionary", "Catch ambiguous wording and misreadings early"], "answer": 3, "explanation": "Piloting with real respondents exposes confusing phrasing and broken skip logic before costly full-scale collection."}, {"num": 24, "topic": "Metadata", "q": "What is metadata?", "options": ["Deleted outlier rows from a database", "Structured data describing a dataset's content and origin", "Raw unlabelled binary sensor streams", "Encrypted passwords for cloud servers"], "answer": 1, "explanation": "Metadata is 'data about data'—documenting who collected it, when, how, variable definitions, and usage rules."}, {"num": 25, "topic": "Metadata", "q": "Which type of metadata records file format, variable names, units, and code lists?", "options": ["Administrative metadata", "Descriptive keyword metadata", "Informal verbal notes", "Structural metadata"], "answer": 3, "explanation": "Structural metadata defines the technical layout, field names, types, units, and coding rules of a dataset."}, {"num": 26, "topic": "Data Dictionary", "q": "In a household survey data dictionary, why is monthly_income = -1 documented?", "options": ["Households lost money every month", "It represents a 1% inflation adjustment", "It is a sentinel code for refused answers", "It flags duplicate household IDs"], "answer": 2, "explanation": "Special sentinel values like -1 denote missing or refused responses and must be converted to NaN before averaging."}, {"num": 27, "topic": "Data Quality", "q": "Recording a 15-year-old pupil's age as 25 violates which data quality dimension?", "options": ["Timeliness", "Uniqueness", "Accuracy", "Completeness"], "answer": 2, "explanation": "Accuracy measures whether stored values faithfully reflect real-world truth."}, {"num": 28, "topic": "Data Quality", "q": "Having 20% of survey records blank in the 'region' column violates:", "options": ["Uniqueness", "Validity", "Timeliness", "Completeness"], "answer": 3, "explanation": "Completeness checks whether all required records and fields are populated without missing gaps."}, {"num": 29, "topic": "Data Quality", "q": "When region code 3 means Greater Accra in one table and Ashanti in another, this fails:", "options": ["Timeliness", "Consistency", "Uniqueness", "Completeness"], "answer": 1, "explanation": "Consistency requires definitions, codes, and values to agree across tables and systems."}, {"num": 30, "topic": "Data Quality", "q": "Using 2010 census population shares for a 2026 resource allocation fails:", "options": ["Validity", "Uniqueness", "Timeliness", "Consistency"], "answer": 2, "explanation": "Timeliness evaluates whether data is sufficiently up-to-date for the decision being made."}, {"num": 31, "topic": "Data Quality", "q": "A date entered as '31/02/2026' or a 4-digit Ghanaian phone number violates:", "options": ["Validity", "Uniqueness", "Timeliness", "Completeness"], "answer": 0, "explanation": "Validity checks whether values conform to required formats, data types, and allowed ranges."}, {"num": 32, "topic": "Data Quality", "q": "Registering the exact same patient twice in a clinic ledger violates:", "options": ["Timeliness", "Uniqueness", "Validity", "Completeness"], "answer": 1, "explanation": "Uniqueness ensures that each real-world entity is recorded only once in the dataset."}, {"num": 33, "topic": "Ghana Act 843", "q": "Which Ghanaian law governs personal data privacy and protection?", "options": ["Companies Act, 2019 (Act 992)", "Electronic Transactions Act (Act 772)", "Data Protection Act, 2012 (Act 843)", "Statistical Service Act (Act 1003)"], "answer": 2, "explanation": "Ghana's Data Protection Act, 2012 (Act 843) establishes the Data Protection Commission and regulates personal data processing."}, {"num": 34, "topic": "Ghana Act 843", "q": "How long is a data controller's registration certificate valid under Act 843?", "options": ["Six months", "Two years", "Five years", "Ten years"], "answer": 1, "explanation": "Data controllers must register with the Data Protection Commission and renew certificates every two years."}, {"num": 35, "topic": "Ghana Act 843", "q": "Under Act 843, which category requires stricter safeguards as 'special personal data'?", "options": ["Public business registration numbers", "Health, ethnicity, religion, and criminal offences", "Aggregated regional rainfall totals", "Anonymised national crop yields"], "answer": 1, "explanation": "Act 843 classifies health, religious beliefs, ethnicity, and criminal records as special personal data needing extra protection."}, {"num": 36, "topic": "Ghana Act 843", "q": "What does Act 843 state about buying or selling personal data?", "options": ["It is allowed without notifying subjects", "It requires only verbal phone approval", "It is strictly prohibited as an offence", "It is permitted for all commercial firms"], "answer": 2, "explanation": "Under Act 843, purchasing or selling personal data is prohibited outright and carries legal penalties."}, {"num": 37, "topic": "Anonymisation", "q": "How does pseudonymisation differ from full anonymisation?", "options": ["Pseudonymisation deletes every variable permanently", "Pseudonymisation keeps a separate re-identification key", "Anonymisation always retains full names and IDs", "Pseudonymisation requires no privacy safeguards"], "answer": 1, "explanation": "Pseudonymised data replaces names with codes while retaining a key, so it remains personal data under Act 843."}, {"num": 38, "topic": "Anonymisation", "q": "Why can a dataset without names still re-identify an individual?", "options": ["JSON formatting exposes home addresses", "Aggregate pass rates list every student", "Bar charts store hidden passwords", "Rare combinations of age, school, and region"], "answer": 3, "explanation": "Unique combinations of quasi-identifiers (such as region, age, and rare subject mix) can single out individuals."}, {"num": 39, "topic": "Collection Bias", "q": "A phone directory sampling frame in a country with shared handsets causes:", "options": ["Coverage bias", "Measurement bias", "Overfitting bias", "Survivorship bias"], "answer": 0, "explanation": "Coverage bias occurs when the sampling frame systematically excludes segments of the target population."}, {"num": 40, "topic": "Collection Bias", "q": "What key lesson did the failed 1936 Literary Digest poll demonstrate?", "options": ["Larger sample sizes always eliminate bias", "A huge biased sample loses to a small random sample", "Phone and car registries represent all voters", "Non-probability polls need no randomisation"], "answer": 1, "explanation": "Despite millions of ballots, the Literary Digest frame was biased toward wealthy owners, whereas George Gallup's smaller random sample succeeded."}]}, {"id": "module_3", "badge": "Module 3", "title": "Unit 3: Data Preprocessing and Wrangling", "description": "MCAR/MAR/MNAR missing values, duplicates, IQR & z-score outliers, data types, joins, wide/long reshaping, large files, and SQL.", "questions": [{"num": 1, "topic": "Preprocessing Principles", "q": "Why must data cleaning be done via scripts rather than manual spreadsheet edits?", "options": ["Scripts automatically invent missing values", "Spreadsheets cannot save numeric columns", "Scripts bypass all data validation checks", "Scripts are reproducible and auditable"], "answer": 3, "explanation": "Scripted cleaning creates an auditable, repeatable record of every transformation applied to raw data."}, {"num": 2, "topic": "Missing Values", "q": "When missingness is completely unrelated to any observed or unobserved variable, it is:", "options": ["MCAR (Missing Completely At Random)", "MAR (Missing At Random)", "MNAR (Missing Not At Random)", "Structural sentinel coding"], "answer": 0, "explanation": "Under MCAR (e.g., a survey page accidentally lost), missingness is purely random and remaining rows remain unbiased."}, {"num": 3, "topic": "Missing Values", "q": "When younger respondents skip income questions more often, but missingness is random within age groups, it is:", "options": ["MCAR (Missing Completely At Random)", "MAR (Missing At Random)", "MNAR (Missing Not At Random)", "Exact row duplication"], "answer": 1, "explanation": "MAR occurs when missingness depends on another observed variable (like age) rather than the missing value itself."}, {"num": 4, "topic": "Missing Values", "q": "When high earners decline to report income specifically because their income is high, it is:", "options": ["MCAR (Missing Completely At Random)", "MNAR (Missing Not At Random)", "MAR (Missing At Random)", "Random sampling noise"], "answer": 1, "explanation": "MNAR means the probability of missingness depends directly on the unobserved value itself, causing severe bias if ignored."}, {"num": 5, "topic": "Missing Values", "q": "In pandas, what does df.isna().sum() return?", "options": ["Percentage of duplicate rows", "Total memory usage in bytes", "Count of missing values per column", "Correlation matrix across columns"], "answer": 2, "explanation": "df.isna().sum() counts the number of NaN (missing) entries in each column of a DataFrame."}, {"num": 6, "topic": "Missing Values", "q": "When is listwise deletion (dropping rows with NaN) most defensible?", "options": ["40% of rows missing under MNAR", "When every missing value is a sentinel -1", "When the dataset has only 15 rows", "Very few missing rows (<5%) under MCAR"], "answer": 3, "explanation": "Dropping rows is safe only when missingness is tiny (<~5%), MCAR, and ample data remains."}, {"num": 7, "topic": "Missing Values", "q": "What is a major risk of filling all missing numeric values with the column mean?", "options": ["It shrinks variance and hides subgroup patterns", "It doubles the total row count", "It converts numbers into text strings", "It removes all duplicate keys"], "answer": 0, "explanation": "Mean imputation replaces variation with a constant average, artificially reducing spread and distorting relationships."}, {"num": 8, "topic": "Missing Values", "q": "Which missing-value strategy is most suitable for ordered daily stock or commodity prices?", "options": ["Dropping the entire price column", "Replacing gaps with alphabetical labels", "Sorting rows by random ID", "Forward or backward fill"], "answer": 3, "explanation": "Forward fill carries the last observed value forward across brief gaps in time-ordered series."}, {"num": 9, "topic": "Missing Values", "q": "What should be done with sentinel values like -1 or 999 before computing averages?", "options": ["Convert them to NaN first", "Include them as genuine negative numbers", "Multiply them by 100 to standardise", "Leave them untouched in all summaries"], "answer": 0, "explanation": "Sentinel codes represent missing/refused entries; leaving them as numbers severely skews means and minimums."}, {"num": 10, "topic": "Duplicates", "q": "What is the difference between exact duplicates and fuzzy duplicates?", "options": ["Exact duplicates occur only in SQL databases", "Fuzzy duplicates differ slightly in spelling or format", "Fuzzy duplicates have identical hashes across all fields", "Exact duplicates never affect row counts"], "answer": 1, "explanation": "Exact duplicates match across every column, while fuzzy duplicates represent the same entity with minor variations (e.g., 'Ama Mensah' vs 'A. Mensah')."}, {"num": 11, "topic": "Duplicates", "q": "In pandas, what does df.drop_duplicates(subset='student_id', keep='first') assume?", "options": ["The earliest occurrence is the valid record", "The latest record is always the correction", "All rows sharing an ID should be deleted", "Missing student IDs are automatically imputed"], "answer": 0, "explanation": "keep='first' retains the first appearance of each key and drops subsequent rows, which suits logs but not updated registries."}, {"num": 12, "topic": "Outliers", "q": "An age recorded as 175 due to a typing slip is which type of outlier?", "options": ["Legitimate extreme value", "Error outlier", "Novel-case outlier", "Normal symmetric observation"], "answer": 1, "explanation": "Error outliers stem from measurement or data-entry mistakes and should be corrected or removed after verification."}, {"num": 13, "topic": "Outliers", "q": "A corporate account mixed inside a retail-customer table is an example of a:", "options": ["Typing error outlier", "Novel-case outlier", "Missing completely at random value", "Categorical mode value"], "answer": 1, "explanation": "Novel-case outliers are genuine records belonging to a different subpopulation and are best separated rather than deleted."}, {"num": 14, "topic": "Outliers", "q": "Using the IQR rule, how are the lower and upper outlier fences defined?", "options": ["Mean - 1*SD and Mean + 1*SD", "Q1 - 0.5*IQR and Q3 + 0.5*IQR", "Min + 1.5*IQR and Max - 1.5*IQR", "Q1 - 1.5*IQR and Q3 + 1.5*IQR"], "answer": 3, "explanation": "The standard Tukey IQR rule flags observations below Q1 - 1.5*IQR or above Q3 + 1.5*IQR."}, {"num": 15, "topic": "Outliers", "q": "If Q1 = 19 and Q3 = 34, what is the upper IQR outlier fence?", "options": ["49.0", "51.0", "56.5", "64.0"], "answer": 2, "explanation": "IQR = 34 - 19 = 15. Upper fence = Q3 + 1.5*15 = 34 + 22.5 = 56.5."}, {"num": 16, "topic": "Outliers", "q": "Why is the IQR rule preferred over z-scores for heavily skewed business data?", "options": ["Mean and SD are themselves distorted by extremes", "Z-scores cannot be computed on positive numbers", "IQR always deletes 25% of the dataset", "Z-scores work only on categorical text"], "answer": 0, "explanation": "Because extreme outliers inflate the mean and standard deviation, z-scores can fail to flag extremes that quartiles catch."}, {"num": 17, "topic": "Outliers", "q": "What does 'winsorising' (capping) an extreme value mean?", "options": ["Deleting the entire column from the table", "Converting the column to boolean flags", "Replacing it with a chosen percentile threshold", "Sorting the table in descending order"], "answer": 2, "explanation": "Winsorising caps extreme observations at a boundary percentile rather than dropping the entire record."}, {"num": 18, "topic": "Data Types", "q": "Why does sorting a numeric column stored as text place '10' before '9'?", "options": ["10 is numerically smaller than 9", "Pandas ignores leading digits in strings", "SQL rounds single digits up to 10", "Text sorting compares character by character"], "answer": 3, "explanation": "Lexicographical (string) sorting compares the first character '1' against '9', placing '10' ahead of '9'."}, {"num": 19, "topic": "Data Types", "q": "Why should Ghanaian phone numbers and staff IDs be stored as strings rather than integers?", "options": ["Integers cannot hold more than five digits", "Strings allow faster mathematical averaging", "Integers strip leading zeros like 024 or 0044", "Databases forbid numeric primary keys"], "answer": 2, "explanation": "Reading identifiers as integers drops leading zeros (turning '0044' into '44'), corrupting keys."}, {"num": 20, "topic": "Data Types", "q": "When pd.to_datetime(..., errors='coerce') encounters an unparseable date string, it produces:", "options": ["01/01/1970", "An infinite loop error", "The string 'INVALID'", "NaT (Not a Time)"], "answer": 3, "explanation": "Coercing invalid date formats turns unparseable entries into NaT, pandas' missing timestamp marker."}, {"num": 21, "topic": "Merging & Joining", "q": "Which join keeps all rows from the left table and fills unmatched right columns with NaN?", "options": ["Inner join", "Left join", "Right join", "Cross product"], "answer": 1, "explanation": "A left join preserves every row of the left table and attaches matching right-table attributes where available."}, {"num": 22, "topic": "Merging & Joining", "q": "Which join returns only records whose key exists in both tables?", "options": ["Outer join", "Left join", "Right join", "Inner join"], "answer": 3, "explanation": "An inner join keeps only the intersection of keys present in both tables."}, {"num": 23, "topic": "Merging & Joining", "q": "What causes 'fan-out' (unexpected row multiplication) during a table merge?", "options": ["Using an inner join instead of outer", "Sorting columns alphabetically first", "Non-unique join keys in the lookup table", "Converting strings to categorical type"], "answer": 2, "explanation": "When a join key appears multiple times in both tables, every combination matches and multiplies the row count."}, {"num": 24, "topic": "Merging & Joining", "q": "How does concatenation differ from merging in pandas?", "options": ["Concatenation requires unique SQL foreign keys", "Concatenation stacks tables vertically; merge joins horizontally", "Merge works only on identical column headers", "Concatenation deletes all unmatched rows"], "answer": 1, "explanation": "Concatenation appends similarly structured tables vertically (e.g., 12 monthly files), whereas merge joins columns horizontally on a key."}, {"num": 25, "topic": "Reshaping", "q": "In tidy (long) data format, how is a dataset structured?", "options": ["Each subject score spread across separate headers", "All variables merged into one text string", "One observation per row, one variable per column", "One summary statistic per worksheet"], "answer": 2, "explanation": "Long/tidy format stores each observation in its own row with variable names in a column, ideal for grouping and plotting."}, {"num": 26, "topic": "Reshaping", "q": "Which pandas method converts a wide table into a long table?", "options": ["pivot()", "dropna()", "describe()", "melt()"], "answer": 3, "explanation": "wide.melt() unpivots multiple measurement columns into variable-value rows."}, {"num": 27, "topic": "Reshaping", "q": "Which pandas operation converts long data back into wide format?", "options": ["melt()", "isna()", "pivot()", "concat()"], "answer": 2, "explanation": "long.pivot() spreads unique values of a column into new column headers."}, {"num": 28, "topic": "Feature Creation", "q": "Creating 'revenue_per_customer = revenue / customers' is an example of:", "options": ["Feature engineering (ratio creation)", "Listwise row deletion", "Vertical table concatenation", "Database schema normalisation"], "answer": 0, "explanation": "Deriving ratios normalises raw totals for size and creates more informative analytical features."}, {"num": 29, "topic": "Validation", "q": "What is the purpose of writing assert statements at the end of a cleaning script?", "options": ["Silently delete rows that look unusual", "Fail loudly if dataset rules are violated", "Generate interactive Plotly hover tooltips", "Compress CSV files into Parquet format"], "answer": 1, "explanation": "Validation assertions act as automated quality gates checking row counts, unique keys, ranges, and absence of unexpected NaNs."}, {"num": 30, "topic": "Large Files", "q": "How does chunked reading (chunksize=100000) process files larger than RAM?", "options": ["Loads, summarises, and discards one piece at a time", "Compresses the entire file into RAM at once", "Deletes 90% of rows before reading headers", "Converts all numbers into 8-bit integers"], "answer": 0, "explanation": "Chunked reading iterates through small slices of a huge file, keeping only one chunk plus running aggregates in memory."}, {"num": 31, "topic": "Large Files", "q": "Why is Apache Parquet preferred over CSV for repeated large-scale analytics?", "options": ["It is columnar, typed, and compressed for fast reads", "It opens directly in basic Notepad editors", "It eliminates the need for primary keys", "It stores audio and video natively"], "answer": 0, "explanation": "Parquet stores compressed, strongly typed columns, reading back much faster and in far less space than text CSVs."}, {"num": 32, "topic": "Basic SQL", "q": "In what logical clause order is a standard SQL query written?", "options": ["FROM, SELECT, WHERE, GROUP BY, JOIN, ORDER BY", "SELECT, WHERE, FROM, GROUP BY, JOIN, ORDER BY", "GROUP BY, SELECT, FROM, WHERE, JOIN, ORDER BY", "SELECT, FROM, JOIN, WHERE, GROUP BY, ORDER BY"], "answer": 3, "explanation": "Standard SQL syntax follows SELECT ... FROM ... JOIN ... ON ... WHERE ... GROUP BY ... HAVING ... ORDER BY ... LIMIT."}, {"num": 33, "topic": "Basic SQL", "q": "What is the difference between WHERE and HAVING in SQL?", "options": ["HAVING runs before FROM; WHERE runs after LIMIT", "WHERE filters aggregates; HAVING filters raw rows", "WHERE filters rows before grouping; HAVING filters groups after", "There is no functional difference between them"], "answer": 2, "explanation": "WHERE filters individual rows prior to aggregation, whereas HAVING filters grouped results after GROUP BY."}, {"num": 34, "topic": "Basic SQL", "q": "In SQL, how does COUNT(*) differ from COUNT(mark)?", "options": ["COUNT(mark) sums the values; COUNT(*) averages them", "COUNT(*) counts all rows; COUNT(mark) skips NULLs", "COUNT(*) counts columns; COUNT(mark) counts tables", "Both always return the exact same integer"], "answer": 1, "explanation": "COUNT(*) counts every row in the group, while COUNT(column) counts only non-missing values in that column."}, {"num": 35, "topic": "Basic SQL", "q": "Why should column names be qualified with table aliases (e.g., g.mark) in a JOIN query?", "options": ["Speed up network bandwidth over HTTP APIs", "Automatically cast strings into timestamps", "Avoid ambiguity when joined tables share column names", "Bypass the need for an ON join condition"], "answer": 2, "explanation": "Qualifying columns with table aliases prevents errors and clarifies which table each field comes from."}, {"num": 36, "topic": "Outliers", "q": "Before deleting a flagged outlier row, what is the analyst's mandatory first step?", "options": ["Replace the entire column with zeros", "Apply a logarithm to all text columns", "Inspect the row to determine its cause", "Run a pie chart on the raw table"], "answer": 2, "explanation": "Flagged outliers may be errors, genuine extremes, or distinct subpopulations; inspecting them determines the right remedy."}, {"num": 37, "topic": "Reshaping", "q": "What happens if a pivot() operation encounters duplicate index-column pairs?", "options": ["It automatically averages them without warning", "It fails or requires aggregation to avoid overwriting", "It deletes the entire DataFrame index", "It converts the table into a JSON endpoint"], "answer": 1, "explanation": "Standard pivot() expects unique index/column combinations; duplicates require pivot_table() with an explicit aggregation function."}, {"num": 38, "topic": "Large Files", "q": "What is 'pre-aggregation' when working with massive raw log files?", "options": ["Summarising each chunk to group totals during read time", "Saving every raw row into multiple CSV copies", "Sorting all rows alphabetically before chunking", "Increasing RAM size via software settings"], "answer": 0, "explanation": "Pre-aggregation collapses raw rows into compact group summaries as chunks are read, avoiding ever storing all raw rows in memory."}, {"num": 39, "topic": "Feature Creation", "q": "Which pandas function groups continuous ages into discrete bands like 'child' and 'adult'?", "options": ["pd.isna()", "pd.merge()", "pd.melt()", "pd.cut()"], "answer": 3, "explanation": "pd.cut() segments continuous numeric values into specified bin intervals with categorical labels."}, {"num": 40, "topic": "Validation", "q": "Which pandas property verifies that every ID in a column is distinct?", "options": ["df['id'].is_unique", "df['id'].isna()", "df['id'].describe()", "df['id'].melt()"], "answer": 0, "explanation": "Series.is_unique returns True only if no duplicate values exist in that column."}]}, {"id": "module_4", "badge": "Module 4", "title": "Unit 4: Exploratory Data Analysis and Descriptive Statistics", "description": "Centre & spread, empirical rule, distribution shapes, cross-tabs, Simpson's paradox, correlation, and Ghana poverty indicators.", "questions": [{"num": 1, "topic": "What EDA Is", "q": "Who pioneered Exploratory Data Analysis (EDA) in his 1977 book?", "options": ["Francis Anscombe", "William Playfair", "George Gallup", "John Tukey"], "answer": 3, "explanation": "Statistician John Tukey introduced Exploratory Data Analysis in 1977, advocating visual and numerical exploration before formal modelling."}, {"num": 2, "topic": "What EDA Is", "q": "How does EDA differ from confirmatory statistical analysis?", "options": ["EDA ignores distributions and plots", "EDA generates hypotheses; confirmatory tests pre-set ones", "Confirmatory analysis avoids hypothesis testing", "EDA is performed only after final deployment"], "answer": 1, "explanation": "EDA is an open-ended look to discover structure and generate hypotheses, whereas confirmatory analysis tests pre-stated hypotheses."}, {"num": 3, "topic": "Measures of Centre", "q": "Which measure of centre is resistant to extreme outliers?", "options": ["Mean", "Range", "Variance", "Median"], "answer": 3, "explanation": "The median depends only on the middle ordered position, so extreme high or low values do not pull it."}, {"num": 4, "topic": "Measures of Centre", "q": "Which measure of centre is the only one defined for purely categorical variables?", "options": ["Mode", "Mean", "Median", "Standard deviation"], "answer": 0, "explanation": "The mode identifies the most frequent category, making it applicable to nominal categorical variables."}, {"num": 5, "topic": "Worked Example", "q": "In the 11-household income example (mean 782.7, median 610), why is the mean 28% higher?", "options": ["Most households earn above 800 cedis", "The median was calculated without sorting", "A high outlier (2,400) pulls the mean upward", "Negative incomes dragged the median down"], "answer": 2, "explanation": "Right-skewed income data with a 2,400-cedi high earner pulls the mean well above the typical middle household."}, {"num": 6, "topic": "Measures of Spread", "q": "How is the interquartile range (IQR) calculated?", "options": ["Maximum minus minimum", "Mean minus median", "Q3 minus Q1", "Q3 plus Q1 divided by two"], "answer": 2, "explanation": "IQR = Q3 - Q1, measuring the spread of the middle 50% of ordered observations."}, {"num": 7, "topic": "Measures of Spread", "q": "Why is the sample standard deviation divided by (n - 1) rather than n?", "options": ["Eliminate all right skewness automatically", "Provide an unbiased estimate from a sample", "Convert squared units into percentages", "Ensure the mean equals the median"], "answer": 1, "explanation": "Dividing by n - 1 (Bessel's correction) corrects bias when estimating population variance from a sample."}, {"num": 8, "topic": "Measures of Spread", "q": "Which pair of summary statistics should be reported for skewed data?", "options": ["Median and IQR", "Mean and standard deviation", "Mean and range", "Mode and variance"], "answer": 0, "explanation": "Median (centre) and IQR (spread) are both resistant to skew and outliers, giving an honest summary of skewed variables."}, {"num": 9, "topic": "Measures of Spread", "q": "Which pair of summary statistics is best suited for roughly symmetric, bell-shaped data?", "options": ["Median and IQR", "Mean and standard deviation", "Mode and minimum", "Range and skewness"], "answer": 1, "explanation": "For symmetric distributions without severe outliers, the mean and standard deviation use all observations efficiently."}, {"num": 10, "topic": "Empirical Rule", "q": "According to the empirical rule, roughly what percentage of normal data lies within 1 SD of the mean?", "options": ["50%", "95%", "99.7%", "68%"], "answer": 3, "explanation": "In a normal distribution, ~68.27% (rounded to 68%) of values fall within ±1 standard deviation of the mean."}, {"num": 11, "topic": "Empirical Rule", "q": "Approximately what share of normal data falls within 2 standard deviations of the mean?", "options": ["68%", "95%", "75%", "99.7%"], "answer": 1, "explanation": "About 95.45% (rounded to 95%) of observations lie within ±2 standard deviations in a normal curve."}, {"num": 12, "topic": "Empirical Rule", "q": "Under the empirical rule, what percentage of normal data falls within 3 standard deviations?", "options": ["68%", "99.7%", "90%", "95%"], "answer": 1, "explanation": "Approximately 99.73% (99.7%) lies within ±3 standard deviations, making values beyond |z| > 3 rare (~3 in 1,000)."}, {"num": 13, "topic": "Empirical Rule", "q": "Why did applying 'mean ± 2 SD' to the 11-household income data yield a negative lower bound (-361)?", "options": ["Standard deviation cannot be computed for money", "The households actually had negative incomes", "Income is right-skewed, violating the normality assumption", "The sample size was larger than 1,000"], "answer": 2, "explanation": "The 68-95-99.7 rule assumes symmetry/normality; applying it to heavily right-skewed income produces impossible negative bounds."}, {"num": 14, "topic": "Standard Scores", "q": "What does a standard score (z-score) measure?", "options": ["Percentage of missing values in a column", "Difference between Q3 and the maximum", "Distance from the mean in standard deviation units", "Slope of a categorical bar chart"], "answer": 2, "explanation": "z = (x - mean) / SD expresses how many standard deviations an observation sits above or below the mean."}, {"num": 15, "topic": "Distributions", "q": "A distribution with a long tail stretching toward higher values on the right is called:", "options": ["Right-skewed (positively skewed)", "Left-skewed (negatively skewed)", "Uniform", "Symmetric bimodal"], "answer": 0, "explanation": "Skew direction is named after the side where the long tail stretches; household incomes are classic right-skewed data."}, {"num": 16, "topic": "Distributions", "q": "What does a bimodal histogram of exam marks often indicate?", "options": ["A perfectly uniform random sample", "Zero variance across all students", "Two distinct subpopulations mixed together", "A calculation error in the median"], "answer": 2, "explanation": "Two distinct peaks (bimodal) frequently arise when two different groups (e.g., two teaching streams) are combined."}, {"num": 17, "topic": "Distributions", "q": "Why would a suspiciously uniform distribution of last digits in reported ages raise a red flag?", "options": ["It suggests fabricated rather than measured data", "Real human ages always end in 0 or 5", "Histograms cannot display uniform counts", "Uniform data always has negative variance"], "answer": 0, "explanation": "In real survey records, last digits show natural variation or heaping; a flat uniform spread often signals synthetic fabrication."}, {"num": 18, "topic": "Grouping", "q": "What is the three-step grouping workflow used in pandas groupby operations?", "options": ["Sort, delete, export", "Split, apply, combine", "Melt, pivot, flatten", "Encode, encrypt, compress"], "answer": 1, "explanation": "Group summaries split rows by category, apply an aggregation function to each piece, and combine results into a summary table."}, {"num": 19, "topic": "Cross-Tabulation", "q": "In the water-source cross-tabulation (34/40 urban vs. 30/60 rural), why are row percentages needed?", "options": ["Group sizes differ (40 urban vs. 60 rural)", "Raw counts cannot be added together", "Rural households had zero access to water", "Percentages eliminate all sampling bias"], "answer": 0, "explanation": "Comparing raw counts across unequal group sizes misleads; row percentages (85% urban vs. 50% rural) enable fair comparison."}, {"num": 20, "topic": "Simpson's Paradox", "q": "What happens in Simpson's paradox?", "options": ["Correlation equals exactly +1.0 in all subgroups", "The median becomes larger than the maximum", "An aggregate trend reverses when split by a third variable", "Missing values disappear after cross-tabulation"], "answer": 2, "explanation": "Simpson's paradox occurs when an association seen in combined data disappears or flips inside disaggregated subgroups."}, {"num": 21, "topic": "Simpson's Paradox", "q": "In the School A vs. School B example, why did School A have a higher overall pass rate despite lower rates in both JHS1 and JHS2?", "options": ["School A had fewer total students enrolled", "School B failed every JHS1 student", "The pass mark was different for each school", "School B had a much higher share of harder JHS2 candidates"], "answer": 3, "explanation": "Unequal group composition acted as a confounder: School B's candidate pool was heavily weighted toward the lower-passing JHS2 stream."}, {"num": 22, "topic": "Correlation", "q": "What is the valid range of Pearson's correlation coefficient r?", "options": ["0 to +1", "-1 to +1", "-100 to +100", "0 to infinity"], "answer": 1, "explanation": "Pearson's r is bounded between -1 (perfect negative linear relationship) and +1 (perfect positive linear relationship)."}, {"num": 23, "topic": "Correlation", "q": "What does r-squared (r^2) represent in bivariate correlation?", "options": ["The slope of the vertical y-axis", "The probability that causation is proven", "The number of outliers removed", "Share of variation explained by the linear relationship"], "answer": 3, "explanation": "r^2 quantifies the proportion of variance in one variable accounted for by a straight-line relationship with the other."}, {"num": 24, "topic": "Correlation", "q": "What Pearson correlation r can a clean, symmetric U-shaped curve produce?", "options": ["+1.0", "-1.0", "+0.95", "0 (zero)"], "answer": 3, "explanation": "Pearson's r measures only straight-line (linear) association; a symmetric U-shaped curve has positive and negative slopes that cancel to r ≈ 0."}, {"num": 25, "topic": "Correlation", "q": "In the household income and food-share example, r = -0.995 illustrates:", "options": ["Engel's law: richer households spend a smaller share on food", "Higher income causes food prices to drop", "Poorer households spend nothing on food", "There is no relationship between income and food"], "answer": 0, "explanation": "Engel's law states that as household income rises, the budget share spent on food declines strongly (r = -0.995, r^2 = 0.99)."}, {"num": 26, "topic": "Correlation Limits", "q": "Why must a scatter plot always be inspected alongside Pearson's r?", "options": ["Scatter plots compute exact p-values automatically", "Pearson's r works only for categorical labels", "One outlier or curve can fake or hide linear correlation", "Scatter plots eliminate confounding variables"], "answer": 2, "explanation": "A single extreme point can artificially manufacture a high r, while a strong non-linear curve can yield r = 0."}, {"num": 27, "topic": "Outliers in EDA", "q": "For the 2,400-cedi household, the IQR rule flagged it (fence 1,212.5) while z-score was 2.83 (<3). This shows:", "options": ["The 2,400 value is definitely a typing error", "Z-scores are more sensitive than IQR on skewed data", "Boxplots never display values below z = 3", "IQR and z-score rules can disagree on small skewed data"], "answer": 3, "explanation": "Because the 2,400 outlier inflates the sample SD, its z-score stays below 3 even though it sits far beyond the upper IQR fence."}, {"num": 28, "topic": "Outliers in EDA", "q": "In a standard boxplot, what do the edges of the central box represent?", "options": ["First quartile (Q1) and third quartile (Q3)", "Minimum and maximum observations", "Mean minus 1 SD and mean plus 1 SD", "5th and 95th percentiles"], "answer": 0, "explanation": "The box spans from Q1 (25th percentile) to Q3 (75th percentile), with a line inside marking the median (Q2)."}, {"num": 29, "topic": "Domain Case: Poverty", "q": "In Ghana's GLSS7 (2016/17), what is the official poverty rate based on?", "options": ["Share of households owning a smartphone", "Share of people below the consumption poverty line", "Average nominal bank balance per district", "Total count of registered businesses"], "answer": 1, "explanation": "Ghana's poverty rate measures the percentage of individuals (people, not households) whose adult-equivalent consumption falls below the poverty line."}, {"num": 30, "topic": "Domain Case: Poverty", "q": "According to the World Bank brief cited in Unit 4, what were Ghana's 2016/17 poverty and extreme poverty rates?", "options": ["8.2% poverty and 23.4% extreme poverty", "45.0% poverty and 15.0% extreme poverty", "12.5% poverty and 2.1% extreme poverty", "23.4% poverty and 8.2% extreme poverty"], "answer": 3, "explanation": "In GLSS7 (2016/17), Ghana's national poverty headcount stood at 23.4%, with 8.2% living in extreme poverty."}, {"num": 31, "topic": "Domain Case: Poverty", "q": "Why is the poverty rate reported as a headcount of people rather than households?", "options": ["Households cannot be counted in national surveys", "Consumption is measured only for single adults", "Poorer households tend to be larger in size", "Regional populations are identical across Ghana"], "answer": 2, "explanation": "Because poor households typically have more members, counting households instead of individuals understates true poverty."}, {"num": 32, "topic": "Domain Case: Poverty", "q": "What does multidimensional poverty measure beyond household consumption?", "options": ["Only monthly mobile money transfer fees", "Annual corporate tax revenue by region", "Exchange rate fluctuations over five years", "Deprivations in health, education, and living standards"], "answer": 3, "explanation": "Multidimensional poverty captures overlapping deprivations across health, education, and basic living standards."}, {"num": 33, "topic": "Domain Case: Poverty", "q": "How did Ghana's multidimensional poverty rate change between 2024 Q4 and 2025 Q3?", "options": ["Rose from 21.9% to 24.9%", "Remained fixed at 35.0%", "Declined from 24.9% to 21.9%", "Dropped from 15.0% to 5.0%"], "answer": 2, "explanation": "Ghana's multidimensional poverty report tracked a decline from 24.9% (~8.2M people) in 2024 Q4 to 21.9% (~7.2M) in 2025 Q3."}, {"num": 34, "topic": "Measures of Centre", "q": "In a dataset where every value occurs exactly once, what is the mode?", "options": ["It equals the arithmetic mean", "There is no mode", "It equals the interquartile range", "It is always the smallest value"], "answer": 1, "explanation": "When all values have the same frequency of 1, no single value is most frequent, so the mode does not exist."}, {"num": 35, "topic": "Distributions", "q": "Why is averaging across a strongly bimodal distribution misleading?", "options": ["Bimodal distributions have zero standard deviation", "The average falls in a valley describing neither group", "The mean cannot be calculated for two peaks", "Both peaks always have identical sample sizes"], "answer": 1, "explanation": "An overall mean sits between the two peaks, misrepresenting both underlying subpopulations."}, {"num": 36, "topic": "Correlation", "q": "Is Pearson's correlation symmetric between variables X and Y?", "options": ["Yes, corr(X, Y) equals corr(Y, X)", "No, corr(X, Y) is always larger", "Only when both variables have mean zero", "No, because correlation has physical units"], "answer": 0, "explanation": "Pearson's r is unitless and completely symmetric: the correlation of X with Y is identical to Y with X."}, {"num": 37, "topic": "Cross-Tabulation", "q": "In Table 4 (40 urban, 60 rural, 64 total improved), why is the 64% overall rate closer to rural (50%) than urban (85%)?", "options": ["Urban households were excluded from the total", "Rural water quality is weighted twice as much", "Rural households make up 60% of the sample", "Percentages always round down to the lower group"], "answer": 2, "explanation": "The overall rate is a sample-size-weighted average, pulled closer to the larger rural group (60 of 100 households)."}, {"num": 38, "topic": "What EDA Is", "q": "What is the four-verb cycle of practical EDA?", "options": ["Scrape, encrypt, sell, archive", "Predict, deploy, bill, delete", "Normalise, overfit, ignore, publish", "Summarise, visualise, group, question"], "answer": 3, "explanation": "Practical EDA repeats a disciplined loop: summarise with numbers, visualise with plots, group by categories, and question assumptions."}, {"num": 39, "topic": "Measures of Spread", "q": "Why is the range (max - min) considered non-resistant?", "options": ["It depends solely on the two most extreme values", "It ignores the minimum and maximum values", "It requires data to follow a normal curve", "It cannot be computed for positive numbers"], "answer": 0, "explanation": "Changing a single extreme maximum or minimum directly alters the range regardless of all interior points."}, {"num": 40, "topic": "Domain Case: Poverty", "q": "Why must an analyst check which poverty line and price year were used before claiming poverty fell?", "options": ["Line revisions or inflation adjustments alter headcounts", "Poverty lines never change over decades", "Prices are identical in urban and rural areas", "Headcounts depend only on sample size"], "answer": 0, "explanation": "Comparing poverty figures across years requires ensuring consistent real welfare lines adjusted for inflation and spatial prices."}]}, {"id": "module_5", "badge": "Module 5", "title": "Unit 5: Visualization Principles and Programmatic Visualization", "description": "Anscombe's quartet, Cleveland-McGill perception hierarchy, chart selection, accessibility, lie factor, storytelling, and Python libraries.", "questions": [{"num": 1, "topic": "Anscombe's Quartet", "q": "What do all four datasets in Anscombe's quartet have in common?", "options": ["Identical summary statistics and correlation (r = 0.816)", "Identical scatter plot shapes and patterns", "Zero variance in both x and y variables", "Exact linear relationships without outliers"], "answer": 0, "explanation": "Anscombe's quartet shares identical means, variances, regression lines, and r = 0.816 despite four completely different visual structures."}, {"num": 2, "topic": "Anscombe's Quartet", "q": "In Anscombe's quartet, what does Set II look like when plotted?", "options": ["A linear cloud around a straight line", "A vertical stack with one extreme x point", "A smooth non-linear curve", "A flat horizontal line at y = 0"], "answer": 2, "explanation": "Set II follows a smooth quadratic curve, proving that a high r (0.816) does not guarantee a linear relationship."}, {"num": 3, "topic": "Anscombe's Quartet", "q": "How does Set IV in Anscombe's quartet achieve r = 0.816?", "options": ["Ten points lie neatly on a diagonal line", "One extreme high-leverage x outlier creates the slope", "All points form a symmetric bell curve", "Y values decrease smoothly as X increases"], "answer": 1, "explanation": "In Set IV, ten points share x = 8 vertically, while a single extreme x = 19 outlier forces the fitted regression line."}, {"num": 4, "topic": "Visual Perception", "q": "According to Cleveland and McGill, which visual encoding is decoded most accurately?", "options": ["Area of bubbles", "Volume of 3D bars", "Color hue", "Position along a common scale"], "answer": 3, "explanation": "Human perception judges position along a common scale (as in scatter and dot plots) more accurately than any other encoding."}, {"num": 5, "topic": "Visual Perception", "q": "Why does a bar chart outperform a pie chart for comparing category magnitudes?", "options": ["Pie charts cannot display percentage values", "Eyes judge aligned bar lengths better than pie angles/areas", "Bar charts use 3D volume for extra depth", "Pie charts only work for time-series trends"], "answer": 1, "explanation": "Length along a common baseline ranks second in Cleveland & McGill's hierarchy, ahead of angles and areas."}, {"num": 6, "topic": "Visual Perception", "q": "Why should rainbow color hues NOT be used to encode ordered numeric magnitude?", "options": ["Screens cannot display red and blue together", "Hue works only on 3D pie charts", "Sequential ramps violate greyscale printing", "The eye does not perceive hue as an ordered quantity"], "answer": 3, "explanation": "Hue distinguishes unordered categories well, whereas ordered magnitudes require position, length, or a single-hue light-to-dark ramp."}, {"num": 7, "topic": "Chart Selection", "q": "Which chart type is the best default for comparing magnitudes across categories?", "options": ["3D exploded pie chart", "Bar chart sorted by value", "Unsorted dual-axis line chart", "Unaggregated 10,000-point scatter"], "answer": 1, "explanation": "A flat bar chart sorted by value lets the viewer compare lengths instantly against a zero baseline."}, {"num": 8, "topic": "Chart Selection", "q": "Which chart best displays the distribution shape of a single continuous variable?", "options": ["Pie chart", "Histogram", "Stacked bar chart", "Line chart with dual axes"], "answer": 1, "explanation": "A histogram groups continuous values into bins to show centre, spread, skewness, and peaks."}, {"num": 9, "topic": "Chart Selection", "q": "Which chart is ideal for comparing distributions and spotting outliers across several groups?", "options": ["Boxplot", "Pie chart", "Area chart", "Single big number"], "answer": 0, "explanation": "Side-by-side boxplots display medians, quartiles, whiskers, and individual outliers cleanly across groups."}, {"num": 10, "topic": "Chart Selection", "q": "Which chart is best for showing how a variable changes over continuous time?", "options": ["Pie chart", "Histogram", "Line chart", "Scatter plot of categories"], "answer": 2, "explanation": "Line charts connect sequential time points to highlight trends, slopes, and temporal shifts."}, {"num": 11, "topic": "Chart Selection", "q": "Which chart shows the relationship between two numeric variables?", "options": ["Pie chart", "Vertical bar chart", "Scatter plot", "100% stacked column"], "answer": 2, "explanation": "A scatter plot maps two numeric variables onto x and y positions to reveal linear, curved, or clustered relationships."}, {"num": 12, "topic": "Color & Accessibility", "q": "Roughly what proportion of men are affected by red-green color vision deficiency?", "options": ["0.5%", "25%", "50%", "8%"], "answer": 3, "explanation": "Red-green color blindness affects roughly 8% of men and 0.5% of women, making red-green encodings inaccessible."}, {"num": 13, "topic": "Color & Accessibility", "q": "Which palette is specifically designed to remain distinguishable under color-vision deficiency?", "options": ["Okabe-Ito palette", "Default rainbow jet palette", "Pure red-green traffic palette", "Neon yellow-on-white palette"], "answer": 0, "explanation": "The Okabe-Ito palette selects hues with distinct luminance and chromatic contrast safe for colorblind viewers."}, {"num": 14, "topic": "Color & Accessibility", "q": "What is 'redundant encoding' in accessible chart design?", "options": ["Repeating the same title three times", "Pairing color with labels, shapes, or position", "Using both a pie chart and 3D bar for one number", "Printing charts in double-spaced text"], "answer": 1, "explanation": "Redundant encoding carries information through multiple channels (e.g., color plus direct text labels or marker shapes)."}, {"num": 15, "topic": "Color & Accessibility", "q": "How does converting a chart to greyscale test its accessibility?", "options": ["Measures the exact file size in kilobytes", "Verifies that the y-axis starts at zero", "Checks if categories still separate by luminance", "Removes all statistical outliers automatically"], "answer": 2, "explanation": "A greyscale check simulates black-and-white printing and severe color deficiency by testing luminance contrast."}, {"num": 16, "topic": "Color Roles", "q": "Which color strategy best highlights one key series in a multi-series storytelling chart?", "options": ["Six equally bright neon colors", "One saturated emphasis color with others in grey", "A rainbow gradient across categories", "White lines on a light yellow background"], "answer": 1, "explanation": "Muting background context in grey lets a single accent color draw preattentive focus directly to the finding."}, {"num": 17, "topic": "Misleading Charts", "q": "How is the 'lie factor' of a misleading chart defined?", "options": ["Actual data effect divided by number of bars", "Y-axis maximum minus x-axis minimum", "Shown visual effect divided by actual data effect", "Number of gridlines divided by font size"], "answer": 2, "explanation": "Lie factor = (visual size of effect shown in graphic) / (size of effect in data); a value of 1 is honest."}, {"num": 18, "topic": "Misleading Charts", "q": "When sales grow 20% (10 to 12) but a truncated axis makes the bar double in height (100% visual gain), what is the lie factor?", "options": ["5", "0.2", "2", "20"], "answer": 0, "explanation": "Lie factor = 100% shown effect / 20% data effect = 5, exaggerating the change fivefold."}, {"num": 19, "topic": "Misleading Charts", "q": "Why must bar charts always start their quantitative axis at zero?", "options": ["Zero baselines hide seasonal trends", "Matplotlib crashes on non-zero axes", "Bar length encodes value proportionally from zero", "Dual axes require two zero baselines"], "answer": 2, "explanation": "Because viewers decode bar length relative to the baseline, truncating the axis distorts visual proportions."}, {"num": 20, "topic": "Misleading Charts", "q": "Why are dual y-axes (two different scales on one chart) often misleading?", "options": ["They cannot plot time on the horizontal axis", "They force both series to have identical units", "They automatically convert bars into pies", "Arbitrary scaling can manufacture fake alignments"], "answer": 3, "explanation": "Adjusting two independent y-axis scales lets a designer make unrelated series appear to cross or move together."}, {"num": 21, "topic": "Misleading Charts", "q": "Why do pictorial icons scaled proportionally in height distort comparisons?", "options": ["Doubling height quadruples visual area", "Icons cannot represent whole numbers", "Area grows linearly with bar width", "Viewers ignore icon height completely"], "answer": 0, "explanation": "Scaling a 2D icon by height also scales its width, inflating visual area quadratically (2x height = 4x area)."}, {"num": 22, "topic": "Visual Storytelling", "q": "Which title follows the visual storytelling 'finding-title' principle?", "options": ["Water access by residence type", "Rural water access trails urban by 35 percentage points", "Figure 4: Survey results 2026", "Comparison of rural and urban households"], "answer": 1, "explanation": "A finding-title states the main analytical takeaway upfront so the audience learns the conclusion and verifies it in the chart."}, {"num": 23, "topic": "Visual Storytelling", "q": "What is Tufte's 'data-ink ratio'?", "options": ["Share of chart ink representing actual data", "Ratio of dark theme pixels to light pixels", "Total ink needed to print a 200-dpi PNG", "Percentage of bars colored in dark blue"], "answer": 0, "explanation": "Edward Tufte's data-ink ratio measures non-erasable data ink relative to total ink, encouraging removal of chartjunk."}, {"num": 24, "topic": "Visual Storytelling", "q": "How should categorical bars be ordered in an explanatory chart unless a natural order exists?", "options": ["Strictly alphabetical by category name", "Randomly shuffled on every render", "Sorted by value to match the story", "Alternating tallest and shortest bars"], "answer": 2, "explanation": "Sorting bars by magnitude lets readers immediately see rankings without scanning back and forth."}, {"num": 25, "topic": "Matplotlib", "q": "In Matplotlib's object-oriented model, what is the difference between a Figure and an Axes?", "options": ["Axes is the file name; Figure is the x-axis label", "Figure holds one line; Axes saves the PNG", "They are identical aliases for a legend", "Figure is the whole canvas; Axes is one plot area"], "answer": 3, "explanation": "A Figure is the overall container/canvas, while an Axes is an individual plotting area with its own x- and y-axes."}, {"num": 26, "topic": "Matplotlib", "q": "What does constrained_layout=True do in plt.subplots()?", "options": ["Forces all y-axes to start at 100", "Converts static PNGs into interactive HTML", "Applies the Okabe-Ito palette to text", "Automatically adjusts spacing so labels do not clip"], "answer": 3, "explanation": "constrained_layout=True prevents titles, tick labels, and axis labels from overlapping or getting cut off."}, {"num": 27, "topic": "Matplotlib", "q": "What minimum resolution (dpi) is recommended when saving Matplotlib figures for reports or slides?", "options": ["36 dpi", "200 dpi or higher", "72 dpi", "10 dpi"], "answer": 1, "explanation": "Saving with dpi=200 or higher ensures crisp typography and sharp lines in presentations and printed reports."}, {"num": 28, "topic": "Seaborn", "q": "How does Seaborn relate to Matplotlib?", "options": ["Seaborn is a statistical layer built on Matplotlib", "Seaborn replaces Python with SQL queries", "Matplotlib is built on top of Seaborn", "Seaborn works only for 3D pie animations"], "answer": 0, "explanation": "Seaborn provides high-level one-line statistical charts from tidy DataFrames while using Matplotlib underneath for customization."}, {"num": 29, "topic": "Seaborn", "q": "Which Seaborn function draws a correlation matrix with numeric values inside cells?", "options": ["sns.boxplot(df.corr())", "sns.histplot(df.corr())", "sns.heatmap(df.corr(), annot=True)", "sns.lineplot(df.corr())"], "answer": 2, "explanation": "sns.heatmap() with annot=True renders color-coded correlation cells annotated with their exact numerical values."}, {"num": 30, "topic": "Plotly", "q": "What key capability distinguishes Plotly charts from static Matplotlib PNGs?", "options": ["Automatic SQL database schema creation", "Strict black-and-white print-only output", "Interactive hover tooltips, zooming, and HTML export", "Elimination of all axis labels"], "answer": 2, "explanation": "Plotly generates interactive browser-based charts (exportable via write_html) with hover inspection, zoom, and series toggling."}, {"num": 31, "topic": "Programmatic Viz", "q": "Why are programmatic charts written in code superior to manual spreadsheet screenshots?", "options": ["They are reproducible, auditable, and consistent", "They never require labeling axis units", "They automatically hide truncated y-axes", "They bypass data cleaning completely"], "answer": 0, "explanation": "Code-generated figures can be reproduced on updated data, audited for honest axes, and styled consistently across a report."}, {"num": 32, "topic": "Visual Perception", "q": "Which encoding ranks lowest in Cleveland and McGill's quantitative accuracy hierarchy?", "options": ["Position along a common scale", "Bar length from zero", "Volume and color saturation/hue", "Line slope and angle"], "answer": 2, "explanation": "3D volume and color shading/hue are decoded least accurately by human vision compared to position and length."}, {"num": 33, "topic": "Chart Selection", "q": "When is a pie chart acceptable according to Unit 5 guidelines?", "options": ["Comparing 12 districts with close values", "Part-to-whole composition with only 2–3 unequal slices", "Showing monthly rainfall over 10 years", "Displaying negative and positive profits"], "answer": 1, "explanation": "Pies work only when showing simple part-to-whole shares across two or three clearly distinct categories."}, {"num": 34, "topic": "Misleading Charts", "q": "Selecting a short 3-month window to hide a 5-year downward trend is known as:", "options": ["Cherry-picking the time window", "Redundant luminance encoding", "Constrained layout scaling", "Stratified visual binning"], "answer": 0, "explanation": "Cherry-picking a narrow time frame distorts context by concealing the broader historical trajectory."}, {"num": 35, "topic": "Visual Storytelling", "q": "Why should key data points be annotated directly on a chart rather than relying solely on a legend?", "options": ["Legends are unsupported in Matplotlib", "Annotations automatically compute z-scores", "Direct labels hide outliers from viewers", "Direct labels reduce eye movement and cognitive load"], "answer": 3, "explanation": "Direct annotations place meaning right next to the evidence so readers do not hunt back and forth to a separate legend."}, {"num": 36, "topic": "Matplotlib", "q": "Why must axis labels include measurement units (e.g., 'Income (GHS)')?", "options": ["Python raises a syntax error without brackets", "Units automatically scale the y-axis to zero", "Greyscale printers require unit text", "Audiences do not have your data dictionary"], "answer": 3, "explanation": "Clear axis labels with units prevent misinterpretation because readers cannot see your underlying column metadata."}, {"num": 37, "topic": "Color Roles", "q": "Which color scale suits data showing deviations above and below a meaningful midpoint like zero?", "options": ["Diverging color scale", "Categorical hue scale", "Single-hue sequential scale", "Monochrome black scale"], "answer": 0, "explanation": "Diverging scales use two contrasting hues meeting at a neutral midpoint to show positive versus negative deviation."}, {"num": 38, "topic": "Color Roles", "q": "Which color scale suits ordered values moving from low to high magnitude?", "options": ["Diverging color scale", "Random categorical palette", "Pure red-green binary pair", "Sequential color scale"], "answer": 3, "explanation": "Sequential scales progress smoothly from light to dark within one or two harmonious hues to represent ordered intensity."}, {"num": 39, "topic": "Plotly", "q": "Which Plotly method saves an interactive figure as a standalone browser file?", "options": ["fig.savefig('chart.png')", "fig.to_sql('chart')", "fig.melt('chart')", "fig.write_html('chart.html')"], "answer": 3, "explanation": "fig.write_html() exports a self-contained HTML file that opens interactively in any web browser."}, {"num": 40, "topic": "Visual Storytelling", "q": "What single critical question should every analytical chart be able to answer?", "options": ["How many colors can fit in the legend?", "What evidence would change my mind about this?", "Can this bar chart be rendered in 3D?", "How can I hide the zero baseline?"], "answer": 1, "explanation": "An honest analytical chart states full context and makes clear what evidence would falsify its conclusion."}]}];
+
+    const LETTERS = ["A", "B", "C", "D"];
+
+    // State: userAnswers[moduleId][questionNum] = selectedOptionIndex (0..3)
+    let state = {
+      activeModuleIdx: 0,
+      filter: "all", // all | unanswered | correct | wrong
+      answers: {}
+    };
+
+    QUIZ_DATA.forEach(m => {
+      state.answers[m.id] = {};
+    });
+
+    // Theme Management
+    function applyTheme(isDark) {
+      if (isDark) {
+        document.body.classList.add("dark-theme");
+        document.getElementById("themeToggleBtn").textContent = "☀️ Light Mode";
+      } else {
+        document.body.classList.remove("dark-theme");
+        document.getElementById("themeToggleBtn").textContent = "🌙 Dark Mode";
+      }
+      try {
+        localStorage.setItem("csf473_theme", isDark ? "dark" : "light");
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const isDark = !document.body.classList.contains("dark-theme");
+      applyTheme(isDark);
+    }
+
+    // Initialize saved theme if any, and ALWAYS alert user on every page visit
+    window.addEventListener("DOMContentLoaded", () => {
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem("csf473_theme");
+      } catch (e) {}
+      applyTheme(savedTheme === "dark");
+
+      // Show the theme switch alert every single time the user visits/loads the page
+      const modal = document.getElementById("visitAlertModal");
+      modal.classList.remove("hidden");
+
+      document.getElementById("alertDismissBtn").addEventListener("click", () => {
+        modal.classList.add("hidden");
+      });
+
+      document.getElementById("alertSwitchThemeBtn").addEventListener("click", () => {
+        toggleTheme();
+      });
+
+      document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+      document.getElementById("stripThemeBtn").addEventListener("click", toggleTheme);
+
+      renderAll();
+    });
+
+    function getModuleStats(mod) {
+      const ansMap = state.answers[mod.id] || {};
+      let answered = 0;
+      let correct = 0;
+      mod.questions.forEach(q => {
+        if (ansMap[q.num] !== undefined) {
+          answered++;
+          if (ansMap[q.num] === q.answer) correct++;
+        }
+      });
+      return { answered, correct, total: mod.questions.length };
+    }
+
+    function updateGlobalStats() {
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+      let totalQuestions = 0;
+      QUIZ_DATA.forEach(m => {
+        const s = getModuleStats(m);
+        totalCorrect += s.correct;
+        totalAnswered += s.answered;
+        totalQuestions += s.total;
+      });
+      const pct = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+      document.getElementById("globalStats").textContent =
+        `Score: ${totalCorrect} / ${totalQuestions} (${totalAnswered} answered • ${pct}% acc.)`;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById("moduleTabs");
+      container.innerHTML = "";
+      QUIZ_DATA.forEach((mod, idx) => {
+        const stats = getModuleStats(mod);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "module-tab" + (idx === state.activeModuleIdx ? " active" : "");
+        btn.innerHTML = `
+          <div class="tab-top">
+            <span class="tab-badge">${mod.badge}</span>
+            <span class="tab-score">${stats.correct}/${stats.total}</span>
+          </div>
+          <div class="tab-title">${mod.title.replace(/^Unit \d+:\s*/, "")}</div>
+        `;
+        btn.addEventListener("click", () => {
+          state.activeModuleIdx = idx;
+          state.filter = "all";
+          renderAll();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderBanner() {
+      const mod = QUIZ_DATA[state.activeModuleIdx];
+      const stats = getModuleStats(mod);
+      const pctDone = Math.round((stats.answered / stats.total) * 100);
+      const acc = stats.answered > 0 ? Math.round((stats.correct / stats.answered) * 100) : 0;
+
+      const banner = document.getElementById("moduleBanner");
+      banner.innerHTML = `
+        <div class="module-banner-top">
+          <div>
+            <h2>${mod.badge} — ${mod.title}</h2>
+            <p>${mod.description}</p>
+          </div>
+          <div class="module-metrics">
+            <span class="metric-pill">Score: ${stats.correct} / ${stats.total}</span>
+            <span class="metric-pill">Answered: ${stats.answered} / ${stats.total}</span>
+            <span class="metric-pill">Accuracy: ${acc}%</span>
+          </div>
+        </div>
+        <div class="progress-track" title="${pctDone}% completed">
+          <div class="progress-fill" style="width: ${pctDone}%;"></div>
+        </div>
+        <div class="toolbar">
+          <div class="filter-group">
+            <button type="button" class="filter-btn ${state.filter === 'all' ? 'active' : ''}" data-filter="all">All (${stats.total})</button>
+            <button type="button" class="filter-btn ${state.filter === 'unanswered' ? 'active' : ''}" data-filter="unanswered">Unanswered (${stats.total - stats.answered})</button>
+            <button type="button" class="filter-btn ${state.filter === 'correct' ? 'active' : ''}" data-filter="correct">Correct (${stats.correct})</button>
+            <button type="button" class="filter-btn ${state.filter === 'wrong' ? 'active' : ''}" data-filter="wrong">Incorrect (${stats.answered - stats.correct})</button>
+          </div>
+          <button type="button" class="btn" id="resetModuleBtn">Reset Module</button>
+        </div>
+      `;
+
+      banner.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.getAttribute("data-filter");
+          renderQuestions();
+          renderBanner();
+        });
+      });
+
+      document.getElementById("resetModuleBtn").addEventListener("click", () => {
+        state.answers[mod.id] = {};
+        state.filter = "all";
+        renderAll();
+      });
+    }
+
+    function handleSelectOption(modId, qNum, chosenIdx) {
+      if (state.answers[modId][qNum] !== undefined) return;
+      state.answers[modId][qNum] = chosenIdx;
+      updateGlobalStats();
+      renderTabs();
+      renderBanner();
+      renderQuestions();
+    }
+
+    function renderQuestions() {
+      const mod = QUIZ_DATA[state.activeModuleIdx];
+      const ansMap = state.answers[mod.id] || {};
+      const list = document.getElementById("questionsList");
+      list.innerHTML = "";
+
+      const filtered = mod.questions.filter(q => {
+        const userAns = ansMap[q.num];
+        if (state.filter === "unanswered") return userAns === undefined;
+        if (state.filter === "correct") return userAns !== undefined && userAns === q.answer;
+        if (state.filter === "wrong") return userAns !== undefined && userAns !== q.answer;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state">No questions match this filter in ${mod.badge}.</div>`;
+        return;
+      }
+
+      filtered.forEach(q => {
+        const userAns = ansMap[q.num];
+        const isAnswered = userAns !== undefined;
+        const isCorrect = isAnswered && userAns === q.answer;
+
+        const card = document.createElement("article");
+        card.className = "q-card" + (isAnswered ? (isCorrect ? " answered-correct" : " answered-wrong") : "");
+
+        const optionsHtml = q.options.map((optText, idx) => {
+          let cls = "option-btn";
+          if (isAnswered) {
+            if (idx === q.answer) cls += " opt-correct";
+            else if (idx === userAns) cls += " opt-wrong";
+          }
+          return `
+            <button type="button" class="${cls}" data-opt="${idx}" ${isAnswered ? "disabled" : ""}>
+              <span class="opt-letter">${LETTERS[idx]}</span>
+              <span>${optText}</span>
+            </button>
+          `;
+        }).join("");
+
+        let feedbackHtml = "";
+        if (isAnswered) {
+          const correctLetter = LETTERS[q.answer];
+          const correctText = q.options[q.answer];
+          feedbackHtml = `
+            <div class="feedback-box ${isCorrect ? "fb-correct" : "fb-wrong"}">
+              <div class="fb-status">${isCorrect ? "✓ Correct!" : "✗ Incorrect"}</div>
+              <div class="fb-answer">Correct Answer: ${correctLetter} — ${correctText}</div>
+              <div class="fb-explain"><strong>Explanation:</strong> ${q.explanation}</div>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">Question ${q.num} of 40</span>
+            <span class="q-topic">${q.topic}</span>
+          </div>
+          <div class="q-stem">${q.q}</div>
+          <div class="options-grid">${optionsHtml}</div>
+          ${feedbackHtml}
+        `;
+
+        if (!isAnswered) {
+          card.querySelectorAll(".option-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const chosen = parseInt(btn.getAttribute("data-opt"), 10);
+              handleSelectOption(mod.id, q.num, chosen);
+            });
+          });
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      updateGlobalStats();
+      renderTabs();
+      renderBanner();
+      renderQuestions();
+    }
+  </script>
+</body>
+</html>

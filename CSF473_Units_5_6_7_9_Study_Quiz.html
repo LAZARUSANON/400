@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSF 473: Units 5, 6, 7 &amp; 9 — Interactive Study Quiz</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --primary-text: #0f766e;
+      --correct-bg: #ecfdf5;
+      --correct-border: #10b981;
+      --correct-text: #065f46;
+      --wrong-bg: #fef2f2;
+      --wrong-border: #ef4444;
+      --wrong-text: #991b1b;
+      --alert-bg: #0f172a;
+      --alert-text: #f8fafc;
+      --alert-accent: #2dd4bf;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark-theme {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.18);
+      --primary-text: #5eead4;
+      --correct-bg: rgba(16, 185, 129, 0.16);
+      --correct-border: #10b981;
+      --correct-text: #6ee7b7;
+      --wrong-bg: rgba(239, 68, 68, 0.16);
+      --wrong-border: #ef4444;
+      --wrong-text: #fca5a5;
+      --alert-bg: #1e293b;
+      --alert-text: #f8fafc;
+      --alert-accent: #5eead4;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Every-Visit Theme Alert Modal */
+    .visit-alert-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 9999;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .visit-alert-backdrop.hidden {
+      display: none;
+    }
+
+    .visit-alert-box {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      max-width: 460px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .visit-alert-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .visit-alert-icon {
+      font-size: 1.5rem;
+    }
+
+    .visit-alert-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .visit-alert-body {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .visit-alert-actions {
+      display: flex;
+      gap: 0.65rem;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    /* Non-sticky notice strip above the pinned module bar */
+    .theme-strip {
+      background: var(--alert-bg);
+      color: var(--alert-text);
+      text-align: center;
+      font-size: 0.82rem;
+      padding: 0.4rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .theme-strip button {
+      background: transparent;
+      color: var(--alert-accent);
+      border: 1px solid var(--alert-accent);
+      border-radius: 999px;
+      padding: 0.14rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-strip button:hover {
+      background: var(--alert-accent);
+      color: #0f172a;
+    }
+
+    /* STATIC / PINNED TOP MODULE BAR (Header + Module Tabs + Progress) */
+    .sticky-top-shell {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .sticky-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.65rem 1.1rem 0.7rem;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.55rem;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .global-stats {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    /* Compact Static Module Selector Tabs inside Sticky Bar */
+    .module-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.45rem;
+      margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 720px) {
+      .module-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .module-tab {
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 0.42rem 0.65rem;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .module-tab:hover {
+      border-color: var(--primary);
+    }
+
+    .module-tab.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .tab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+    }
+
+    .tab-badge {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--primary-text);
+    }
+
+    .tab-score {
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .tab-title {
+      font-size: 0.79rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Compact live progress row inside sticky bar */
+    .sticky-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      flex: 1;
+      min-width: 140px;
+      height: 7px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .sticky-mod-metrics {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Main Content */
+    main {
+      max-width: 1120px;
+      margin: 1.2rem auto 3rem;
+      padding: 0 1.1rem;
+    }
+
+    /* Active Module Overview & Filters */
+    .module-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.05rem 1.25rem;
+      margin-bottom: 1.1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .module-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .module-banner h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 0.15rem;
+    }
+
+    .module-banner p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Question Cards */
+    .questions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .q-card.answered-correct {
+      border-left: 5px solid var(--correct-border);
+    }
+
+    .q-card.answered-wrong {
+      border-left: 5px solid var(--wrong-border);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .q-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary-text);
+      background: var(--primary-soft);
+      padding: 0.16rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .q-topic {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .q-stem {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    @media (max-width: 680px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-align: left;
+      width: 100%;
+      padding: 0.62rem 0.85rem;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .option-btn.opt-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 700;
+    }
+
+    .option-btn.opt-correct .opt-letter {
+      background: var(--correct-border);
+      border-color: var(--correct-border);
+      color: #ffffff;
+    }
+
+    .option-btn.opt-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      font-weight: 700;
+    }
+
+    .option-btn.opt-wrong .opt-letter {
+      background: var(--wrong-border);
+      border-color: var(--wrong-border);
+      color: #ffffff;
+    }
+
+    /* Immediate Feedback & Explanation Box */
+    .feedback-box {
+      margin-top: 0.8rem;
+      padding: 0.78rem 0.95rem;
+      border-radius: 9px;
+      font-size: 0.89rem;
+      border: 1px solid var(--border);
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .feedback-box.fb-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .feedback-box.fb-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .fb-status {
+      font-weight: 800;
+      margin-bottom: 0.2rem;
+    }
+
+    .fb-correct .fb-status {
+      color: var(--correct-text);
+    }
+
+    .fb-wrong .fb-status {
+      color: var(--wrong-text);
+    }
+
+    .fb-answer {
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Bottom Module Navigation Bar (Next Module Button) */
+    .bottom-nav {
+      margin-top: 1.75rem;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .bottom-nav-info {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .bottom-nav-btn {
+      padding: 0.65rem 1.25rem;
+      font-size: 0.94rem;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+
+    /* Summary Card Modal / Section */
+    .summary-card {
+      margin-top: 1.25rem;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-card.hidden {
+      display: none;
+    }
+
+    .summary-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .summary-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .summary-item strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--primary-text);
+      margin-bottom: 0.15rem;
+    }
+
+    .summary-item span {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Every-Visit Theme Alert Modal (Shown on every single page visit/reload) -->
+  <div id="visitAlertModal" class="visit-alert-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="visitAlertTitle">
+    <div class="visit-alert-box">
+      <div class="visit-alert-header">
+        <span class="visit-alert-icon">🌗</span>
+        <h2 id="visitAlertTitle" class="visit-alert-title">Switch Theme Anytime!</h2>
+      </div>
+      <p class="visit-alert-body">
+        Welcome to the <strong>CSF 473 Study Quiz (Units 5, 6, 7 &amp; 9)</strong>. You can switch between <strong>Dark Mode</strong> and <strong>Light Mode</strong> anytime using the theme button in the top bar.
+      </p>
+      <div class="visit-alert-actions">
+        <button type="button" class="btn" id="alertSwitchThemeBtn">Toggle Dark / Light</button>
+        <button type="button" class="btn btn-primary" id="alertDismissBtn">Start Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Theme Reminder Strip -->
+  <div class="theme-strip" role="region" aria-label="Theme switcher reminder">
+    <span>Tip: Switch between Dark and Light mode anytime for comfortable studying.</span>
+    <button type="button" id="stripThemeBtn">Toggle Dark / Light</button>
+  </div>
+
+  <!-- STATIC / PINNED MODULE NAVIGATION SHELL AT TOP OF PAGE -->
+  <div class="sticky-top-shell">
+    <div class="sticky-inner">
+      <div class="header-row">
+        <div class="brand">
+          <h1>CSF 473: Units 5, 6, 7 &amp; 9 Study Quiz</h1>
+          <p>4 Modules &bull; 40 MCQs per Module (160 Questions Total)</p>
+        </div>
+        <div class="header-controls">
+          <div class="global-stats" id="globalStats">Overall: 0 / 160 (0%)</div>
+          <button type="button" class="btn" id="themeToggleBtn" aria-label="Toggle Dark and Light Theme">🌙 Dark Mode</button>
+        </div>
+      </div>
+
+      <!-- Static Module Tabs -->
+      <nav class="module-tabs" id="moduleTabs" aria-label="Quiz Modules"></nav>
+
+      <!-- Live Module Progress Row -->
+      <div class="sticky-progress-row">
+        <div class="progress-track" aria-label="Module progress">
+          <div class="progress-fill" id="stickyProgressFill"></div>
+        </div>
+        <div class="sticky-mod-metrics" id="stickyModMetrics">Module 1: 0/40 answered &bull; 0 correct (0%)</div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- Active Module Intro & Filter Controls -->
+    <section class="module-banner" id="moduleBanner"></section>
+
+    <!-- Questions Container -->
+    <section class="questions-list" id="questionsList" aria-live="polite"></section>
+
+    <!-- Bottom Module Navigation Bar with Next Module Button -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Module Navigation">
+      <button type="button" class="btn bottom-nav-btn" id="prevModuleBtn">&larr; Previous Module</button>
+      <div class="bottom-nav-info" id="bottomNavInfo">Module 1 of 4</div>
+      <button type="button" class="btn btn-primary bottom-nav-btn" id="nextModuleBtn">Next Module &rarr;</button>
+    </nav>
+
+    <!-- Overall Summary Panel (toggled from Module 4 bottom button) -->
+    <section class="summary-card hidden" id="overallSummaryCard" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const QUIZ_DATA = [{"id": "module_1", "badge": "Module 1", "title": "Unit 5: Visualization Principles and Programmatic Visualization", "description": "Anscombe's quartet, Cleveland & McGill perception, chart selection, accessibility, lie factor, storytelling, and Matplotlib/Seaborn/Plotly.", "questions": [{"num": 1, "topic": "Anscombe's Quartet", "q": "What do all four sets in Anscombe's quartet share?", "options": ["Identical point shapes", "Identical summary stats", "Zero x variance", "No outliers"], "answer": 1, "explanation": "All four sets share the same means, variances, fitted line, and r = 0.816 despite very different shapes."}, {"num": 2, "topic": "Anscombe's Quartet", "q": "What shape does Set II of Anscombe's quartet form?", "options": ["Straight line", "Smooth curve", "Vertical stack", "Random cloud"], "answer": 1, "explanation": "Set II follows a smooth curved (non-linear) pattern even though Pearson's r is 0.816."}, {"num": 3, "topic": "Anscombe's Quartet", "q": "Which set in Anscombe's quartet has one outlier bending a line?", "options": ["Set III", "Set I", "Set II", "Set IV"], "answer": 0, "explanation": "Set III is nearly a perfect straight line except for one y-outlier that shifts the regression line."}, {"num": 4, "topic": "Anscombe's Quartet", "q": "What drives the correlation in Set IV of Anscombe's quartet?", "options": ["One extreme x-value", "Smooth curve", "Even spread", "Zero slope"], "answer": 0, "explanation": "Ten points sit vertically at x = 8, so one distant point at x = 19 creates the entire slope."}, {"num": 5, "topic": "Anscombe's Quartet", "q": "What core rule does Anscombe's quartet prove?", "options": ["Trust means alone", "Always plot data", "Skip scatter plots", "Ignore outliers"], "answer": 1, "explanation": "Summary statistics hide curves and outliers, so numbers and plots must always be checked together."}, {"num": 6, "topic": "Visual Perception", "q": "Which visual feature is processed without conscious effort?", "options": ["Preattentive attribute", "Table footnote", "Numeric axis", "Tooltip text"], "answer": 0, "explanation": "Preattentive attributes like pop-out color, position, or length are spotted in a fraction of a second."}, {"num": 7, "topic": "Visual Perception", "q": "Which encoding ranks first in Cleveland and McGill's hierarchy?", "options": ["Pie angle", "Bubble area", "3D volume", "Common-scale position"], "answer": 3, "explanation": "Human eyes decode position along a common scale (as in scatter and dot plots) most accurately."}, {"num": 8, "topic": "Visual Perception", "q": "Which encoding ranks second right after position?", "options": ["Hue", "Area", "Volume", "Length"], "answer": 3, "explanation": "Bar charts rely on length from a zero baseline, making them much more accurate than pies or bubbles."}, {"num": 9, "topic": "Visual Perception", "q": "Which chart primarily relies on angle to encode values?", "options": ["Bar chart", "Pie chart", "Dot plot", "Line chart"], "answer": 1, "explanation": "Pie charts map proportions to slice angles, which eyes compare less accurately than bar lengths."}, {"num": 10, "topic": "Visual Perception", "q": "Which encoding is best for grouping categories, not magnitude?", "options": ["Position", "Length", "Color hue", "Line slope"], "answer": 2, "explanation": "Distinct hues separate categories clearly but do not convey a natural numerical order."}, {"num": 11, "topic": "Visual Perception", "q": "Why are 3D bar charts discouraged for exact reading?", "options": ["Bars vanish", "Text shrinks", "Volume distorts length", "Zero disappears"], "answer": 2, "explanation": "Adding 3D depth forces viewers to judge volume and perspective instead of simple bar length."}, {"num": 12, "topic": "Chart Selection", "q": "Which chart best compares totals across 8 regions?", "options": ["Pie chart", "3D column", "Histogram", "Sorted bar chart"], "answer": 3, "explanation": "Flat bars sorted by value let readers compare magnitudes and rankings immediately."}, {"num": 13, "topic": "Chart Selection", "q": "Which chart best shows the shape of one numeric variable?", "options": ["Pie chart", "Line chart", "Scatter plot", "Histogram"], "answer": 3, "explanation": "Histograms group continuous values into bins to reveal peaks, spread, gaps, and skew."}, {"num": 14, "topic": "Chart Selection", "q": "Which chart compares distributions and outliers across groups?", "options": ["Pie chart", "Stacked bar", "Boxplot", "Area chart"], "answer": 2, "explanation": "Side-by-side boxplots summarize quartiles, medians, whiskers, and flagged outliers per group."}, {"num": 15, "topic": "Chart Selection", "q": "Which chart best shows change over continuous time?", "options": ["Pie chart", "Histogram", "Line chart", "Bubble plot"], "answer": 2, "explanation": "Line charts connect ordered time points so trends, peaks, and slopes stand out clearly."}, {"num": 16, "topic": "Chart Selection", "q": "Which chart shows the link between two numeric variables?", "options": ["Scatter plot", "Bar chart", "Pie chart", "Histogram"], "answer": 0, "explanation": "Scatter plots map two numeric variables onto x and y axes to reveal linearity, curves, or outliers."}, {"num": 17, "topic": "Chart Selection", "q": "When is a pie chart acceptable for composition?", "options": ["10 equal slices", "Time trends", "2 to 3 slices", "Negative values"], "answer": 2, "explanation": "Pie charts work only for simple part-to-whole shares with very few, clearly unequal categories."}, {"num": 18, "topic": "Chart Selection", "q": "How should one key value against a target be shown?", "options": ["3D pie", "Dual-axis line", "Big number card", "Scatter plot"], "answer": 2, "explanation": "A single KPI value with target context is clearest as a highlighted number rather than a heavy chart."}, {"num": 19, "topic": "Chart Selection", "q": "Why should bars usually be sorted by value?", "options": ["Shows rank fast", "Saves file space", "Fixes outliers", "Matches alphabet"], "answer": 0, "explanation": "Sorting bars by magnitude removes hunting; alphabetical order hides the ranking story."}, {"num": 20, "topic": "Color & Access", "q": "About what share of men have red-green color blindness?", "options": ["0.5%", "8%", "25%", "50%"], "answer": 1, "explanation": "Red-green color vision deficiency affects roughly 8% of men and 0.5% of women."}, {"num": 21, "topic": "Color & Access", "q": "Which palette is designed to be colorblind-safe?", "options": ["Rainbow jet", "Red-green", "Neon pastel", "Okabe-Ito"], "answer": 3, "explanation": "The Okabe-Ito palette separates hues by both color and luminance for accessible viewing."}, {"num": 22, "topic": "Color & Access", "q": "What is redundant encoding in chart accessibility?", "options": ["Repeated titles", "Extra 3D bevels", "Brighter gridlines", "Color plus labels"], "answer": 3, "explanation": "Adding shapes, direct labels, or position alongside color ensures meaning survives color loss."}, {"num": 23, "topic": "Color & Access", "q": "Why test a chart in greyscale?", "options": ["Checks luminance gap", "Shrinks DPI", "Removes outliers", "Sorts bars"], "answer": 0, "explanation": "Greyscale testing checks both black-and-white printing and color-deficiency legibility."}, {"num": 24, "topic": "Color & Access", "q": "Which color scale shows values rising from low to high?", "options": ["Categorical", "Diverging", "Rainbow", "Sequential"], "answer": 3, "explanation": "Sequential scales progress light to dark in one or two hues to match ordered magnitude."}, {"num": 25, "topic": "Color & Access", "q": "Which color scale highlights deviation around zero?", "options": ["Sequential", "Categorical", "Monochrome", "Diverging"], "answer": 3, "explanation": "Diverging scales use two hues meeting at a neutral midpoint to show above/below target."}, {"num": 26, "topic": "Color & Access", "q": "How should one target series be emphasized among six?", "options": ["Six bright hues", "Accent plus greys", "Rainbow gradient", "Dashed borders"], "answer": 1, "explanation": "Making context series grey lets one saturated accent color draw instant visual focus."}, {"num": 27, "topic": "Misleading Charts", "q": "What is the formula for Tufte's lie factor?", "options": ["Data / shown effect", "Shown / data effect", "Max minus min", "Mean / median"], "answer": 1, "explanation": "Lie factor divides the visual effect shown in the chart by the real data effect; 1 is honest."}, {"num": 28, "topic": "Misleading Charts", "q": "A 20% gain drawn as 100% taller gives what lie factor?", "options": ["5", "0.2", "2", "20"], "answer": 0, "explanation": "Lie factor = 100% shown effect divided by 20% data effect, which equals 5."}, {"num": 29, "topic": "Misleading Charts", "q": "Where must a bar chart's value axis start?", "options": ["Data minimum", "Zero", "Median value", "First quartile"], "answer": 1, "explanation": "Bar length represents value from the baseline, so starting above zero exaggerates differences."}, {"num": 30, "topic": "Misleading Charts", "q": "What is the risk of dual y-axes?", "options": ["Blurry fonts", "Missing legends", "Slow loading", "Fake alignment"], "answer": 3, "explanation": "Independent axis scales can be adjusted to make unrelated trends appear tightly correlated."}, {"num": 31, "topic": "Misleading Charts", "q": "Doubling a 2D icon's height increases its area by:", "options": ["Four times", "Two times", "Three times", "Half"], "answer": 0, "explanation": "Scaling both height and width doubles each dimension, multiplying visual area by 2 × 2 = 4."}, {"num": 32, "topic": "Misleading Charts", "q": "Showing only 3 good months of a 5-year drop is:", "options": ["Binning", "Imputation", "Cherry-picking", "Aggregation"], "answer": 2, "explanation": "Choosing a narrow time window conceals the long-run trend and misleads the reader."}, {"num": 33, "topic": "Storytelling", "q": "What makes a strong 'finding-title'?", "options": ["Lists file name", "Names variables only", "States the conclusion", "Shows code snippet"], "answer": 2, "explanation": "A finding-title tells the main insight upfront, and the chart directly proves that statement."}, {"num": 34, "topic": "Storytelling", "q": "What does Tufte's data-ink ratio measure?", "options": ["Data ink / total ink", "Bars / pie slices", "DPI / file size", "Rows / columns"], "answer": 0, "explanation": "Higher data-ink ratio means less clutter and more ink devoted directly to actual data."}, {"num": 35, "topic": "Storytelling", "q": "Why place direct labels on key points?", "options": ["Hides missing data", "Raises lie factor", "Adds 3D effect", "Cuts legend hunting"], "answer": 3, "explanation": "Direct annotations reduce eye movement and make the key evidence effortless to read."}, {"num": 36, "topic": "Python Libraries", "q": "In Matplotlib, what is an Axes object?", "options": ["Entire PNG file", "One plot area", "Color palette", "Data table"], "answer": 1, "explanation": "A Figure is the whole canvas; each Axes is one chart area with its own x- and y-axes."}, {"num": 37, "topic": "Python Libraries", "q": "What does constrained_layout=True prevent?", "options": ["Cut-off labels", "Missing values", "Color blindness", "Slow loops"], "answer": 0, "explanation": "constrained_layout=True automatically adjusts subplot padding so titles and labels fit cleanly."}, {"num": 38, "topic": "Python Libraries", "q": "What DPI is recommended for saving Matplotlib slides?", "options": ["30 dpi", "72 dpi", "200+ dpi", "50 dpi"], "answer": 2, "explanation": "Saving at 200 dpi or higher produces crisp, sharp charts for presentations and printing."}, {"num": 39, "topic": "Python Libraries", "q": "Which Python library builds one-line statistical charts on Matplotlib?", "options": ["NumPy", "Seaborn", "SQLite", "Pandas"], "answer": 1, "explanation": "Seaborn sits atop Matplotlib and draws tidy-data plots like heatmaps and boxplots in one line."}, {"num": 40, "topic": "Python Libraries", "q": "Which Plotly method exports an interactive browser chart?", "options": ["fig.savefig()", "fig.to_csv()", "fig.write_html()", "fig.plot_png()"], "answer": 2, "explanation": "Plotly produces interactive hover/zoom visuals and exports standalone HTML files via write_html()."}]}, {"id": "module_2", "badge": "Module 2", "title": "Unit 6: Business Intelligence I — Data Modelling and Power BI", "description": "Data connections, Power Query ETL & M, fact/dimension grain, star schema, relationships, calculated columns vs. measures, and intro DAX.", "questions": [{"num": 1, "topic": "BI & Power BI", "q": "Which tool is used to build Power BI reports on Windows?", "options": ["Power Query Web", "Excel Solver", "Power BI Desktop", "Power BI Mobile"], "answer": 2, "explanation": "Power BI Desktop is the free authoring application for connecting, modelling, and designing reports."}, {"num": 2, "topic": "BI & Power BI", "q": "Which cloud platform hosts published Power BI reports?", "options": ["Power BI Viewer", "Notepad Studio", "Git Desktop", "Power BI Service"], "answer": 3, "explanation": "Power BI Service (app.powerbi.com) is the SaaS cloud service for publishing, sharing, and scheduling refresh."}, {"num": 3, "topic": "Data Connections", "q": "Which storage mode copies data inside the Power BI file?", "options": ["Import mode", "DirectQuery", "Live Connection", "Push stream"], "answer": 0, "explanation": "Import mode loads compressed data into Power BI's in-memory VertiPaq engine for fast queries."}, {"num": 4, "topic": "Data Connections", "q": "Which mode queries the source database live on every interaction?", "options": ["DirectQuery", "Import mode", "CSV export", "Static snapshot"], "answer": 0, "explanation": "DirectQuery leaves data in the source database and translates visual interactions into live queries."}, {"num": 5, "topic": "Data Connections", "q": "When is DirectQuery preferred over Import mode?", "options": ["Small static CSVs", "Offline laptops", "Massive live datasets", "No internet access"], "answer": 2, "explanation": "DirectQuery suits very large or near-real-time databases that exceed memory limits or cannot be cached."}, {"num": 6, "topic": "Data Connections", "q": "Which Power BI connector loads multiple uniform CSVs together?", "options": ["Web API token", "Folder connector", "PDF extractor", "Blank query"], "answer": 1, "explanation": "The Folder connector reads and combines multiple identically structured files from a directory automatically."}, {"num": 7, "topic": "Power Query", "q": "What process does Power Query perform in Power BI?", "options": ["3D charting", "ETL cleaning", "DAX hosting", "Cloud billing"], "answer": 1, "explanation": "Power Query handles Extract, Transform, and Load (ETL) steps before data enters the semantic model."}, {"num": 8, "topic": "Power Query", "q": "Which formula language powers Power Query behind the scenes?", "options": ["DAX", "Python", "HTML", "M language"], "answer": 3, "explanation": "Power Query records every cleaning step in the functional mashup language called M."}, {"num": 9, "topic": "Power Query", "q": "Where are repeatable transformation steps tracked in Power Query?", "options": ["Visualizations pane", "Fields list", "Bookmarks pane", "Applied Steps pane"], "answer": 3, "explanation": "The Applied Steps pane lists transformations in order so you can edit, reorder, or rerun them on refresh."}, {"num": 10, "topic": "Power Query", "q": "What does 'Use First Row as Headers' do?", "options": ["Deletes top errors", "Promotes column names", "Sorts alphabetically", "Splits text fields"], "answer": 1, "explanation": "Promoting the first row assigns real field names when raw CSV/Excel files import generic Column1 headers."}, {"num": 11, "topic": "Power Query", "q": "How does Append Queries differ from Merge Queries?", "options": ["Joins columns horizontally", "Stacks rows vertically", "Deletes duplicates", "Creates measures"], "answer": 1, "explanation": "Append stacks tables with matching columns into more rows; Merge joins columns sideways on a key."}, {"num": 12, "topic": "Power Query", "q": "Which Power Query action turns wide month columns into tidy rows?", "options": ["Unpivot Columns", "Pivot Columns", "Split Column", "Replace Values"], "answer": 0, "explanation": "Unpivot transforms wide spreadsheets (Jan, Feb, Mar headers) into long attribute-value rows for modelling."}, {"num": 13, "topic": "Power Query", "q": "What is 'query folding' in Power Query?", "options": ["Hiding query errors", "Pushing steps to source", "Zipping CSV files", "Merging DAX code"], "answer": 1, "explanation": "Query folding translates M steps into native source SQL so filtering happens efficiently on the server."}, {"num": 14, "topic": "Power Query", "q": "Why uncheck 'Enable load' on a staging query?", "options": ["Deletes source file", "Locks dashboard edits", "Enables dark mode", "Keeps model leaner"], "answer": 3, "explanation": "Disabling load for helper/staging queries avoids wasting RAM inside the final data model."}, {"num": 15, "topic": "Power Query", "q": "Does Power Query modify the original source Excel file?", "options": ["Yes, overwrites rows", "Yes, deletes tabs", "No, non-destructive", "Yes, converts to PDF"], "answer": 2, "explanation": "Power Query only reads from the source and applies transformations cleanly during refresh."}, {"num": 16, "topic": "Data Modelling", "q": "What type of table stores quantitative transactions and events?", "options": ["Dimension table", "Theme table", "Tooltip table", "Fact table"], "answer": 3, "explanation": "Fact tables store measurable business events (sales, transactions) plus foreign keys linking to dimensions."}, {"num": 17, "topic": "Data Modelling", "q": "What type of table holds descriptive attributes like Region or Product?", "options": ["Fact table", "Bridge measure", "Dimension table", "Log stream"], "answer": 2, "explanation": "Dimension tables provide the 'who, what, where, when' attributes used to filter, slice, and group facts."}, {"num": 18, "topic": "Data Modelling", "q": "What does a table's 'grain' define?", "options": ["Meaning of one row", "File byte size", "Font size", "Number of pages"], "answer": 0, "explanation": "Grain specifies the exact level of detail represented by a single row (e.g., one order line per day)."}, {"num": 19, "topic": "Data Modelling", "q": "Which shape is best practice for Power BI data models?", "options": ["Single wide table", "Spider web", "Star schema", "Isolated sheets"], "answer": 2, "explanation": "A star schema links one central fact table directly to clean surrounding dimension tables for speed and simplicity."}, {"num": 20, "topic": "Data Modelling", "q": "How does a snowflake schema differ from a star schema?", "options": ["Normalized dimensions", "No fact table", "Only text keys", "No relationships"], "answer": 0, "explanation": "Snowflake schemas split dimension hierarchies into extra chained tables, adding joins and complexity."}, {"num": 21, "topic": "Data Modelling", "q": "Why is a dedicated Date table vital in Power BI?", "options": ["Compresses images", "Replaces fact tables", "Removes duplicates", "Enables time intelligence"], "answer": 3, "explanation": "A contiguous Date dimension marked as a Date Table powers reliable YTD, YoY, and period comparisons."}, {"num": 22, "topic": "Data Modelling", "q": "What key uniquely identifies each row in a dimension table?", "options": ["Foreign key", "DAX measure", "Primary key", "Filter value"], "answer": 2, "explanation": "A dimension's primary key contains unique, non-null IDs that match foreign keys in the fact table."}, {"num": 23, "topic": "Data Modelling", "q": "What is a surrogate key in dimensional modelling?", "options": ["Customer phone number", "Street address", "Sales total", "Synthetic integer ID"], "answer": 3, "explanation": "Surrogate keys are meaningless unique integers created for stable joins across changing source data."}, {"num": 24, "topic": "Relationships", "q": "Which cardinality is most common in a star schema?", "options": ["One-to-many (1:*)", "Many-to-many (*:*)", "Zero-to-zero", "Text-to-number"], "answer": 0, "explanation": "One dimension row (e.g., one Product) links cleanly to many rows in the Sales fact table (1:*)."}, {"num": 25, "topic": "Relationships", "q": "Which cross-filter direction is the safe star-schema default?", "options": ["Single direction", "Both directions", "Random direction", "No filtering"], "answer": 0, "explanation": "Single-direction filtering flows cleanly from dimension ('one') to fact ('many') without ambiguity."}, {"num": 26, "topic": "Relationships", "q": "What problem can excessive bidirectional filtering cause?", "options": ["Missing colors", "Ambiguous filter paths", "Broken CSV headers", "Smaller RAM use"], "answer": 1, "explanation": "Both-direction filters can introduce loops, ambiguous paths, and unexpected performance slowdowns."}, {"num": 27, "topic": "Relationships", "q": "How many active relationships can link the same two tables?", "options": ["One", "Two", "Three", "Unlimited"], "answer": 0, "explanation": "Only one relationship between two tables can be active at a time; others remain inactive until invoked."}, {"num": 28, "topic": "Relationships", "q": "Which DAX function activates an inactive relationship inside a measure?", "options": ["RELATED()", "USERELATIONSHIP()", "LOOKUPVALUE()", "SWITCH()"], "answer": 1, "explanation": "USERELATIONSHIP() temporarily uses an inactive link (e.g., Ship Date instead of Order Date) in CALCULATE()."}, {"num": 29, "topic": "Relationships", "q": "What resolves a many-to-many relationship cleanly?", "options": ["Pie chart", "Bridge table", "Calculated slicer", "Duplicate key"], "answer": 1, "explanation": "A bridge table with unique keys turns a *:* link into two clean one-to-many relationships."}, {"num": 30, "topic": "Columns vs Measures", "q": "Where are calculated column values stored?", "options": ["Only in chart titles", "Browser cookies", "Never computed", "In RAM/model"], "answer": 3, "explanation": "Calculated columns evaluate row-by-row at refresh time and consume memory inside the data model."}, {"num": 31, "topic": "Columns vs Measures", "q": "When are DAX measures calculated?", "options": ["Only on import", "Once per year", "At query time", "During CSV export"], "answer": 2, "explanation": "Measures compute dynamically on the fly based on the active visual's filter context."}, {"num": 32, "topic": "Columns vs Measures", "q": "Which evaluation context does a calculated column use by default?", "options": ["Filter context", "Page context", "Row context", "Theme context"], "answer": 2, "explanation": "Calculated columns iterate row by row over their home table using row context."}, {"num": 33, "topic": "Columns vs Measures", "q": "Why prefer explicit DAX measures over implicit drag-in columns?", "options": ["Hidden from users", "Larger file size", "No formatting", "Reusable and controllable"], "answer": 3, "explanation": "Explicit measures centralize business logic, allow reuse across formulas, and control formatting."}, {"num": 34, "topic": "Intro DAX", "q": "What does DAX stand for?", "options": ["Data Access Exchange", "Data Analysis Expressions", "Dynamic Axis XML", "Direct Analytics Index"], "answer": 1, "explanation": "DAX is the formula language used in Power BI, Excel Power Pivot, and Analysis Services."}, {"num": 35, "topic": "Intro DAX", "q": "Which DAX syntax correctly references a measure named Total Sales?", "options": ["'Sales'[Total Sales]", "Sales.TotalSales", "{Total Sales}", "[Total Sales]"], "answer": 3, "explanation": "Best practice omits the table name for measures ([Total Sales]) and includes it for columns ('Sales'[Qty])."}, {"num": 36, "topic": "Intro DAX", "q": "Which DAX function safely avoids divide-by-zero errors?", "options": ["SUM()", "DIVIDE()", "QUOTIENT()", "SAFE_DIV()"], "answer": 1, "explanation": "DIVIDE(numerator, denominator, alternate) cleanly handles zero denominators without throwing NaN/Infinity."}, {"num": 37, "topic": "Intro DAX", "q": "Which DAX function counts unique values in a column?", "options": ["COUNTROWS()", "SUMX()", "DISTINCTCOUNT()", "AVERAGE()"], "answer": 2, "explanation": "DISTINCTCOUNT() returns how many unique non-blank (plus blank if present) entries exist in a column."}, {"num": 38, "topic": "Intro DAX", "q": "How does SUMX() differ from SUM()?", "options": ["Only sums text", "Ignores decimals", "Evaluates row by row", "Counts rows only"], "answer": 2, "explanation": "SUMX(Table, Expr) is an iterator that computes an expression for every row before summing the results."}, {"num": 39, "topic": "Intro DAX", "q": "Which DAX function modifies filter context during calculation?", "options": ["CALCULATE()", "CONCATENATE()", "RELATED()", "TRIM()"], "answer": 0, "explanation": "CALCULATE() is the core DAX function that evaluates an expression under modified or added filter conditions."}, {"num": 40, "topic": "Intro DAX", "q": "Which DAX function fetches a value from the 'one' side of a relationship?", "options": ["RELATED()", "ALL()", "DIVIDE()", "COUNT()"], "answer": 0, "explanation": "RELATED('Product'[Category]) pulls a matching lookup value from a related dimension into a fact row context."}]}, {"id": "module_3", "badge": "Module 3", "title": "Unit 7: Business Intelligence II — Interactive Dashboards", "description": "KPI design, DAX measures & time intelligence, filters, slicers, drill-through, bookmarks/navigation, dashboard design, and publishing/licensing.", "questions": [{"num": 1, "topic": "KPI Design", "q": "What three elements define an effective KPI visual?", "options": ["Color, font, border", "Name, URL, size", "Pie, icon, audio", "Value, target, trend"], "answer": 3, "explanation": "A KPI connects an actual metric against a clear target/benchmark and shows direction over time."}, {"num": 2, "topic": "KPI Design", "q": "Which KPI tracks an activity before the final result happens?", "options": ["Lagging indicator", "Vanity metric", "Leading indicator", "Static label"], "answer": 2, "explanation": "Leading indicators (like attendance) signal early trends so managers can act before outcomes lock in."}, {"num": 3, "topic": "KPI Design", "q": "Which metric looks impressive but drives zero decisions?", "options": ["Leading KPI", "Lagging KPI", "Vanity metric", "Variance %"], "answer": 2, "explanation": "Vanity metrics (like total unengaged downloads) fail to link performance to actionable choices."}, {"num": 4, "topic": "KPI Design", "q": "How is percentage variance from target calculated?", "options": ["(Actual - Target) / Target", "Target / Actual", "Actual + Target", "Actual - Target only"], "answer": 0, "explanation": "Using DIVIDE([Actual] - [Target], [Target]) shows relative performance above or below goal."}, {"num": 5, "topic": "DAX Measures", "q": "What does ALL('Sales') do inside CALCULATE()?", "options": ["Deletes all rows", "Removes table filters", "Adds new columns", "Sorts alphabetically"], "answer": 1, "explanation": "ALL() ignores active filters on a table or column, ideal for computing % of total denominators."}, {"num": 6, "topic": "DAX Measures", "q": "Which modern DAX function cleanly clears filters without returning a table?", "options": ["SUMX()", "RELATED()", "TRIM()", "REMOVEFILTERS()"], "answer": 3, "explanation": "REMOVEFILTERS() acts solely as a CALCULATE modifier to remove filters, making intent clear."}, {"num": 7, "topic": "DAX Measures", "q": "What does SELECTEDVALUE('Region'[Name], \"All\") return?", "options": ["Sum of regions", "Single choice or fallback", "Error on multi-select", "Row count"], "answer": 1, "explanation": "SELECTEDVALUE() returns the value when one item is filtered, or the alternate text otherwise—great for dynamic titles."}, {"num": 8, "topic": "DAX Measures", "q": "Which DAX function computes year-to-date totals?", "options": ["ALLSELECTED()", "SUMMARIZE()", "RANKX()", "TOTALYTD()"], "answer": 3, "explanation": "TOTALYTD([Total Sales], 'Date'[Date]) accumulates values from the start of the year up to the current date."}, {"num": 9, "topic": "DAX Measures", "q": "Which function returns the exact dates from one year earlier?", "options": ["PREVIOUSMONTH()", "CALENDARAUTO()", "SAMEPERIODLASTYEAR()", "DATEDIFF()"], "answer": 2, "explanation": "SAMEPERIODLASTYEAR('Date'[Date]) shifts the date filter back one year for Year-over-Year (YoY) comparisons."}, {"num": 10, "topic": "DAX Measures", "q": "Why use VAR ... RETURN blocks inside DAX measures?", "options": ["Clarity and speed", "Adds color themes", "Publishes to web", "Creates tables"], "answer": 0, "explanation": "Variables store intermediate results once, eliminating duplicate calculations and making formulas readable."}, {"num": 11, "topic": "DAX Measures", "q": "Which DAX function ranks products dynamically by total sales?", "options": ["TOPN()", "RANKX()", "SORT()", "ORDER()"], "answer": 1, "explanation": "RANKX(ALL('Product'[Name]), [Total Sales]) ranks each item across the un-filtered product list."}, {"num": 12, "topic": "DAX Measures", "q": "What does DATEADD('Date'[Date], -1, MONTH) do?", "options": ["Shifts dates back 1 month", "Adds 1 day to text", "Removes month column", "Counts months"], "answer": 0, "explanation": "DATEADD() shifts the active date interval backward or forward to compute Month-over-Month (MoM) metrics."}, {"num": 13, "topic": "DAX Measures", "q": "Where can you neatly group dozens of DAX measures in a table?", "options": ["Display folders", "Slicer panes", "Tooltip pages", "Power Query logs"], "answer": 0, "explanation": "Setting a measure's Display Folder in Model view keeps large semantic models organized for authors."}, {"num": 14, "topic": "Filters", "q": "Which filter scope applies to every page in a Power BI report?", "options": ["Visual-level filter", "Page-level filter", "Report-level filter", "Drill-down level"], "answer": 2, "explanation": "Filters on all pages affect every visual across the entire report file simultaneously."}, {"num": 15, "topic": "Filters", "q": "Which filter scope limits just one chart on a page?", "options": ["Report-level filter", "Page-level filter", "Workspace filter", "Visual-level filter"], "answer": 3, "explanation": "Visual-level filters apply solely to the selected chart without altering any other visuals."}, {"num": 16, "topic": "Filters", "q": "Which filter type shows only the best 5 products by revenue?", "options": ["Relative date filter", "Top N filter", "Basic text filter", "Bookmark filter"], "answer": 1, "explanation": "Top N filtering retains the top or bottom N categories ranked by a chosen numeric measure."}, {"num": 17, "topic": "Filters", "q": "What happens when you click the eye icon to hide a filter in the Filters pane?", "options": ["Viewers cannot see it", "It stops filtering", "It deletes the column", "It locks desktop file"], "answer": 0, "explanation": "Hiding a filter keeps it active for viewers while removing clutter from the consumer Filters pane."}, {"num": 18, "topic": "Slicers", "q": "What is a slicer in Power BI?", "options": ["On-canvas interactive filter", "Hidden database key", "Exported CSV file", "Formula debugger"], "answer": 0, "explanation": "Slicers place intuitive filter buttons, dropdowns, or sliders directly on the report canvas."}, {"num": 19, "topic": "Slicers", "q": "How do you keep one Region slicer synced across three pages?", "options": ["Copy-paste only", "Sync Slicers pane", "Disable load", "Add a bookmark"], "answer": 1, "explanation": "The Sync Slicers pane links filter selections and visibility of a slicer across selected report pages."}, {"num": 20, "topic": "Slicers", "q": "Which tool controls whether clicking a bar filters or highlights another chart?", "options": ["Manage Relationships", "Model View", "Transform Data", "Edit Interactions"], "answer": 3, "explanation": "Edit Interactions sets per-visual cross-behavior to Filter, Highlight, or None."}, {"num": 21, "topic": "Slicers", "q": "Which slicer style saves the most canvas space for 20+ items?", "options": ["Full tile list", "Dropdown slicer", "Expanded checklist", "Wide horizontal bar"], "answer": 1, "explanation": "A dropdown slicer collapses long category lists into one compact box until clicked."}, {"num": 22, "topic": "Drill & Tooltips", "q": "How does drill-through differ from drill-down?", "options": ["Zooms same chart", "Deletes summary rows", "Exports raw Excel", "Jumps to detail page"], "answer": 3, "explanation": "Drill-down steps through a hierarchy inside one visual; drill-through opens another page filtered to that item."}, {"num": 23, "topic": "Drill & Tooltips", "q": "What button is automatically added on a drill-through target page?", "options": ["Publish button", "Refresh button", "Back button", "Delete button"], "answer": 2, "explanation": "Power BI places a Back button on drill-through pages so users return seamlessly to the source visual."}, {"num": 24, "topic": "Drill & Tooltips", "q": "What is a custom Report Page Tooltip?", "options": ["Mini chart on hover", "PDF print footer", "Database password", "Popup error box"], "answer": 0, "explanation": "Setting a hidden small page as a Tooltip displays rich contextual charts whenever users hover over data points."}, {"num": 25, "topic": "Drill & Tooltips", "q": "Which drill icon combines both Year and Quarter on one axis?", "options": ["Drill up arrow", "Single drill mode", "Expand all down", "Reset filters"], "answer": 2, "explanation": "Expand all down one level appends the next hierarchy level while preserving parent labels (e.g., 2025 Q1)."}, {"num": 26, "topic": "Navigation", "q": "What does a Power BI Bookmark save?", "options": ["Raw SQL backups", "User license tier", "Source Excel path", "Report page state"], "answer": 3, "explanation": "Bookmarks capture current filters, slicers, sort orders, and visual visibility for storytelling or reset buttons."}, {"num": 27, "topic": "Navigation", "q": "Which pane toggles showing or hiding overlapping visuals for bookmarks?", "options": ["Filters pane", "Properties tab", "DAX Studio", "Selection pane"], "answer": 3, "explanation": "The Selection pane lists every object on the page with eye icons to layer and toggle visibility."}, {"num": 28, "topic": "Navigation", "q": "How do users quickly undo all slicer choices on a report?", "options": ["Reload Power BI", "Reset bookmark button", "Reinstall Desktop", "Delete the workspace"], "answer": 1, "explanation": "Linking a button to a bookmark captured in the default unfiltered state creates a one-click Reset Filters button."}, {"num": 29, "topic": "Dashboard Design", "q": "In Power BI Service, how does a Dashboard differ from a Report?", "options": ["Multi-page editor", "Offline Desktop file", "Raw M-script view", "Single-page pinned tiles"], "answer": 3, "explanation": "Reports are multi-page interactive files from one dataset; dashboards pin key tiles from one or more reports onto one canvas."}, {"num": 30, "topic": "Dashboard Design", "q": "Where should the most critical summary KPIs sit on a page?", "options": ["Top-left / top row", "Bottom-right corner", "Hidden second tab", "Inside footnotes"], "answer": 0, "explanation": "Readers scan in an F- or Z-pattern, so key headline metrics belong along the top edge."}, {"num": 31, "topic": "Dashboard Design", "q": "About how many main visuals fit cleanly on one readable page?", "options": ["20 to 30 visuals", "15 dense tables", "5 to 7 visuals", "12 pie charts"], "answer": 2, "explanation": "Limiting pages to ~5–7 purposeful visuals prevents clutter, speeds rendering, and keeps focus clear."}, {"num": 32, "topic": "Dashboard Design", "q": "Why preserve whitespace and aligned grids in dashboards?", "options": ["Uses more RAM", "Aids scanning & calm", "Hides KPIs", "Breaks mobile view"], "answer": 1, "explanation": "Consistent padding, alignment, and breathing room help viewers group related insights effortlessly."}, {"num": 33, "topic": "Dashboard Design", "q": "Which view creates a tailored phone layout for a report?", "options": ["Model View", "Power Query", "Mobile Layout view", "DAX View"], "answer": 2, "explanation": "Mobile Layout view lets authors arrange selected visuals vertically for comfortable phone scrolling."}, {"num": 34, "topic": "Publishing & Licensing", "q": "What email account type is required to publish to Power BI Service?", "options": ["Personal Gmail", "Any Yahoo address", "Work or school email", "Anonymous login"], "answer": 2, "explanation": "Power BI Service requires an organizational Microsoft 365 work or school account, not consumer webmail."}, {"num": 35, "topic": "Publishing & Licensing", "q": "What can a Power BI Free user do without a Pro license?", "options": ["Publish to My Workspace", "Share to team apps", "Manage Pro workspaces", "Co-author broadly"], "answer": 0, "explanation": "Free users can author in Desktop and publish privately to My Workspace, but need Pro/PPU or Capacity to share."}, {"num": 36, "topic": "Publishing & Licensing", "q": "Which paid license allows standard team sharing and collaboration?", "options": ["Power BI Free", "Power BI Pro", "Excel Basic", "Windows Home"], "answer": 1, "explanation": "Pro licenses let authors publish to shared workspaces and let viewers access content not on Premium/Fabric F64+ capacity."}, {"num": 37, "topic": "Publishing & Licensing", "q": "What connects on-premises databases to scheduled cloud refresh?", "options": ["Data gateway", "VPN slicer", "Browser cookie", "Bookmark link"], "answer": 0, "explanation": "An On-premises Data Gateway securely bridges local SQL/Excel files to Power BI Service for scheduled refreshes."}, {"num": 38, "topic": "Publishing & Licensing", "q": "What does Row-Level Security (RLS) enforce?", "options": ["Page background theme", "Faster DAX syntax", "Slicer font size", "User-specific row access"], "answer": 3, "explanation": "RLS filters dataset rows per logged-in user (e.g., regional managers see only their assigned region)."}, {"num": 39, "topic": "Publishing & Licensing", "q": "Why must confidential reports never use 'Publish to Web'?", "options": ["Deletes source data", "Creates public link", "Turns charts grey", "Requires Pro viewers"], "answer": 1, "explanation": "Publish to Web generates an unauthenticated public URL searchable online, exposing private data."}, {"num": 40, "topic": "Publishing & Licensing", "q": "What bundles reports and dashboards neatly for end-user consumption?", "options": ["Applied Step", "CSV zip", "Power BI App", "Date table"], "answer": 2, "explanation": "Workspaces are for building; publishing an App distributes a curated, read-only package to business audiences."}]}, {"id": "module_4", "badge": "Module 4", "title": "Unit 9: Statistical Inference", "description": "Sampling distributions, CLT, confidence intervals, hypothesis testing, errors/power, p-values, t-tests, chi-square, ANOVA, and uncertainty charts.", "questions": [{"num": 1, "topic": "Fundamentals", "q": "What is a numerical summary describing an entire population?", "options": ["Statistic", "Sample size", "Parameter", "Residual"], "answer": 2, "explanation": "Parameters (like μ, σ, p) describe populations; statistics (like x̄, s, p̂) come from samples."}, {"num": 2, "topic": "Fundamentals", "q": "Which symbol denotes a sample mean?", "options": ["μ (mu)", "σ (sigma)", "x̄ (x-bar)", "ρ (rho)"], "answer": 2, "explanation": "x̄ denotes the sample mean, while Greek μ denotes the true population mean."}, {"num": 3, "topic": "Sampling Dist.", "q": "What is a sampling distribution?", "options": ["Raw survey histogram", "Distribution of a statistic", "Population age chart", "Single data point"], "answer": 1, "explanation": "It shows how a sample statistic (like x̄) varies across repeated random samples of size n."}, {"num": 4, "topic": "Sampling Dist.", "q": "What is the standard deviation of a sampling distribution called?", "options": ["Range", "Variance ratio", "P-value", "Standard error (SE)"], "answer": 3, "explanation": "Standard error measures the typical sampling variability of a statistic across repeated samples."}, {"num": 5, "topic": "Sampling Dist.", "q": "If s = 20 and n = 100, what is the standard error of the mean?", "options": ["0.2", "5", "200", "2"], "answer": 3, "explanation": "SE = s / √n = 20 / √100 = 20 / 10 = 2."}, {"num": 6, "topic": "Sampling Dist.", "q": "To cut standard error in half, sample size n must be:", "options": ["Quadrupled (4×)", "Doubled (2×)", "Halved (0.5×)", "Tripled (3×)"], "answer": 0, "explanation": "Because n sits inside a square root in the denominator (√n), 4× sample size divides SE by 2."}, {"num": 7, "topic": "CLT", "q": "What does the Central Limit Theorem (CLT) state?", "options": ["Raw data turns normal", "Bias drops to zero", "SD equals mean", "Sample means near normal"], "answer": 3, "explanation": "For sufficiently large random samples, the sampling distribution of x̄ becomes approximately normal regardless of population shape."}, {"num": 8, "topic": "CLT", "q": "Which sample size rule of thumb is commonly cited for the CLT?", "options": ["n ≥ 30", "n ≥ 3", "n ≥ 5", "n ≥ 10"], "answer": 0, "explanation": "With mild skew, sample sizes of roughly n ≥ 30 usually make the distribution of sample means approximately normal."}, {"num": 9, "topic": "CLT", "q": "Does increasing sample size fix a biased sampling frame?", "options": ["No, only reduces SE", "Yes, cures all bias", "Yes, turns frame random", "Yes, removes outliers"], "answer": 0, "explanation": "Larger n shrinks random sampling variability (SE), never systematic coverage or selection bias."}, {"num": 10, "topic": "Confidence Intervals", "q": "What is the approximate z* critical value for a 95% confidence interval?", "options": ["1.28", "1.96", "1.645", "2.576"], "answer": 1, "explanation": "At 95% confidence, ±1.96 standard errors capture the central 95% of a standard normal curve."}, {"num": 11, "topic": "Confidence Intervals", "q": "Given x̄ = 50, SE = 2, and z* = 1.96, what is the 95% CI?", "options": ["46.08 to 53.92", "48.00 to 52.00", "44.00 to 56.00", "46.00 to 50.00"], "answer": 0, "explanation": "Margin of error = 1.96 × 2 = 3.92, giving 50 − 3.92 = 46.08 and 50 + 3.92 = 53.92."}, {"num": 12, "topic": "Confidence Intervals", "q": "What is the effect of raising confidence from 95% to 99%?", "options": ["Interval gets narrower", "SE shrinks to zero", "Interval gets wider", "Sample size doubles"], "answer": 2, "explanation": "Greater certainty requires a larger critical value (2.576 vs. 1.96), widening the interval."}, {"num": 13, "topic": "Confidence Intervals", "q": "What does '95% confidence' formally mean?", "options": ["95% of data lies inside", "μ has 95% chance moving", "95% of intervals capture μ", "5% of math is wrong"], "answer": 2, "explanation": "Across many repeated samples, about 95% of constructed intervals contain the fixed population parameter."}, {"num": 14, "topic": "Confidence Intervals", "q": "How does increasing sample size affect a confidence interval's width?", "options": ["Makes it wider", "Makes it narrower", "No effect at all", "Shifts center right"], "answer": 1, "explanation": "Larger n shrinks the standard error, producing a tighter, more precise margin of error."}, {"num": 15, "topic": "Hypothesis Testing", "q": "Which hypothesis states 'no effect' or 'no difference'?", "options": ["Alternative (H₁)", "Null hypothesis (H₀)", "Research bias", "Alpha level"], "answer": 1, "explanation": "The null hypothesis H₀ represents the default baseline claim of zero effect or equality."}, {"num": 16, "topic": "Hypothesis Testing", "q": "When is a two-tailed alternative hypothesis used?", "options": ["Expect increase only", "Expect decrease only", "Always for chi-square", "Detect change either way"], "answer": 3, "explanation": "Two-tailed tests (H₁: μ ≠ μ₀) check whether the parameter differs in either positive or negative direction."}, {"num": 17, "topic": "Hypothesis Testing", "q": "If p > α, what is the proper statistical conclusion?", "options": ["Fail to reject H₀", "Accept H₀ as proven", "Reject H₁ as impossible", "Lower n immediately"], "answer": 0, "explanation": "Failing to reject H₀ means evidence is insufficient to rule out chance—it never proves H₀ is true."}, {"num": 18, "topic": "Hypothesis Testing", "q": "Which significance level α is the most common conventional default?", "options": ["0.50", "0.05", "0.95", "0.25"], "answer": 1, "explanation": "α = 0.05 sets a 5% threshold for rejecting a true null hypothesis (Type I error rate)."}, {"num": 19, "topic": "Errors & Power", "q": "Rejecting a true null hypothesis is called:", "options": ["Type II error", "Sampling frame", "Standard error", "Type I error"], "answer": 3, "explanation": "A Type I error (false positive) concludes an effect exists when H₀ is actually true; its rate is α."}, {"num": 20, "topic": "Errors & Power", "q": "Failing to reject a false null hypothesis is called:", "options": ["Type II error", "Type I error", "Overfitting", "Zero bias"], "answer": 0, "explanation": "A Type II error (false negative) misses a real effect; its probability is denoted by β."}, {"num": 21, "topic": "Errors & Power", "q": "How is statistical power defined?", "options": ["1 − α", "1 − β", "α + β", "β / α"], "answer": 1, "explanation": "Power (1 − β) is the probability of correctly detecting a real effect when H₀ is false."}, {"num": 22, "topic": "Errors & Power", "q": "Which change reliably increases statistical power?", "options": ["Smaller sample size", "Larger sample size", "Stricter α = 0.001", "Adding random noise"], "answer": 1, "explanation": "Increasing n shrinks standard error, making true effects easier to detect and boosting power."}, {"num": 23, "topic": "P-values", "q": "What does a p-value actually measure?", "options": ["P(data this extreme | H₀)", "P(H₀ is true | data)", "Size of real effect", "1 minus confidence"], "answer": 0, "explanation": "A p-value assumes H₀ is true and measures how surprising the observed data (or more extreme) would be."}, {"num": 24, "topic": "P-values", "q": "With α = 0.05 and p = 0.012, what decision do you make?", "options": ["Reject H₀", "Fail to reject H₀", "Accept H₀", "Double α"], "answer": 0, "explanation": "Since p = 0.012 ≤ 0.05, the result is statistically significant, so we reject H₀."}, {"num": 25, "topic": "P-values", "q": "Can a tiny effect be statistically significant in a huge sample?", "options": ["No, never happens", "Yes, with large n", "Only if p > 0.5", "Only in Excel"], "answer": 1, "explanation": "Very large samples produce tiny SEs, turning trivial differences into small p-values—always check effect size."}, {"num": 26, "topic": "P-values", "q": "What is 'p-hacking'?", "options": ["Chasing p < 0.05 selectively", "Correcting for bias", "Computing Welch's t", "Plotting error bars"], "answer": 0, "explanation": "Running many tests or dropping data until one hits p < 0.05 inflates false-positive findings."}, {"num": 27, "topic": "t-tests", "q": "Why use a t-distribution instead of z for small-sample means?", "options": ["Mean is negative", "σ is unknown", "Data is categorical", "n exceeds 10,000"], "answer": 1, "explanation": "Estimating unknown σ with sample s adds extra uncertainty, giving the t-distribution heavier tails."}, {"num": 28, "topic": "t-tests", "q": "Which test compares mean quiz scores of the same students before and after tutoring?", "options": ["One-sample z-test", "Chi-square test", "One-way ANOVA", "Paired t-test"], "answer": 3, "explanation": "Paired t-tests analyze within-subject differences (after − before) on matched observations."}, {"num": 29, "topic": "t-tests", "q": "What are the degrees of freedom for a paired t-test with 16 students?", "options": ["16", "30", "15", "32"], "answer": 2, "explanation": "A paired t-test treats the 16 difference scores as one sample, so df = n − 1 = 15."}, {"num": 30, "topic": "t-tests", "q": "Which test compares mean incomes of two independent groups (urban vs. rural)?", "options": ["Paired t-test", "Chi-square test", "Correlation r", "Two-sample t-test"], "answer": 3, "explanation": "An independent two-sample t-test (often Welch's) compares means between two unrelated groups."}, {"num": 31, "topic": "Chi-Square", "q": "Which data types are tested with a chi-square test of independence?", "options": ["Two numeric columns", "Two categorical variables", "One mean vs. constant", "Three numeric means"], "answer": 1, "explanation": "Chi-square tests whether row and column counts in a contingency table are independent."}, {"num": 32, "topic": "Chi-Square", "q": "In a 3 × 2 contingency table, what is the chi-square df?", "options": ["3", "5", "2", "6"], "answer": 2, "explanation": "Degrees of freedom = (r − 1)(c − 1) = (3 − 1)(2 − 1) = 2."}, {"num": 33, "topic": "Chi-Square", "q": "Row total = 40, column total = 50, N = 100. What is the expected count?", "options": ["10", "45", "20", "90"], "answer": 2, "explanation": "Expected count E = (row total × col total) / N = (40 × 50) / 100 = 20."}, {"num": 34, "topic": "Chi-Square", "q": "What minimum expected count per cell is commonly required for chi-square?", "options": ["At least 5", "At least 100", "Exactly 0", "At least 50%"], "answer": 0, "explanation": "Chi-square approximation breaks down with sparse cells; expected counts should generally be ≥ 5."}, {"num": 35, "topic": "ANOVA", "q": "Why use one-way ANOVA instead of repeated t-tests across 4 groups?", "options": ["Ignores group variance", "Works on text only", "Controls Type I error", "Avoids all p-values"], "answer": 2, "explanation": "Multiple pairwise t-tests inflate the family-wise false-positive rate; ANOVA tests all means in one step."}, {"num": 36, "topic": "ANOVA", "q": "What ratio does the ANOVA F-statistic compute?", "options": ["Within / between variance", "Mean / median", "Between / within variance", "Min / max"], "answer": 2, "explanation": "A large F occurs when variation between group means far exceeds random variation within groups."}, {"num": 37, "topic": "ANOVA", "q": "If ANOVA yields p = 0.002 across 4 regions, what follows next?", "options": ["Accept H₀ immediately", "Delete two regions", "Run chi-square", "Post-hoc test (e.g. Tukey)"], "answer": 3, "explanation": "Significant ANOVA shows at least one mean differs; post-hoc tests pinpoint which specific pairs differ."}, {"num": 38, "topic": "Uncertainty Viz", "q": "What must every error bar on a chart clearly label?", "options": ["Font family name", "RGB hex color", "Row index count", "SD, SE, or 95% CI"], "answer": 3, "explanation": "Unlabeled error bars mislead because a 95% CI, 1 SE, and 1 SD span very different widths."}, {"num": 39, "topic": "Uncertainty Viz", "q": "Which chart best displays point estimates and CIs across multiple groups?", "options": ["Pie chart", "3D stacked area", "Forest / CI plot", "Word cloud"], "answer": 2, "explanation": "Forest plots display each estimate as a dot with horizontal CI whiskers aligned on one common scale."}, {"num": 40, "topic": "Uncertainty Viz", "q": "How are future forecast uncertainties commonly plotted over time?", "options": ["Exploded pie slices", "Unlabeled bar tops", "Single dot only", "Shaded confidence band"], "answer": 3, "explanation": "Fan or ribbon charts shade widening confidence intervals around a central forecast line."}]}];
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const state = {
+      activeModuleIdx: 0,
+      filter: "all", // all | unanswered | correct | wrong
+      answers: {}
+    };
+
+    QUIZ_DATA.forEach(m => {
+      state.answers[m.id] = {};
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Theme handling
+    function applyTheme(isDark) {
+      if (isDark) {
+        document.body.classList.add("dark-theme");
+        document.getElementById("themeToggleBtn").textContent = "☀️ Light Mode";
+      } else {
+        document.body.classList.remove("dark-theme");
+        document.getElementById("themeToggleBtn").textContent = "🌙 Dark Mode";
+      }
+      try {
+        localStorage.setItem("csf473_u5679_theme", isDark ? "dark" : "light");
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      applyTheme(!document.body.classList.contains("dark-theme"));
+    }
+
+    // Alert EVERY time the user visits/loads the page
+    window.addEventListener("DOMContentLoaded", () => {
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem("csf473_u5679_theme");
+      } catch (e) {}
+      applyTheme(savedTheme === "dark");
+
+      const modal = document.getElementById("visitAlertModal");
+      modal.classList.remove("hidden");
+
+      document.getElementById("alertDismissBtn").addEventListener("click", () => {
+        modal.classList.add("hidden");
+      });
+      document.getElementById("alertSwitchThemeBtn").addEventListener("click", toggleTheme);
+      document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+      document.getElementById("stripThemeBtn").addEventListener("click", toggleTheme);
+
+      document.getElementById("prevModuleBtn").addEventListener("click", () => {
+        if (state.activeModuleIdx > 0) {
+          switchModule(state.activeModuleIdx - 1);
+        }
+      });
+
+      document.getElementById("nextModuleBtn").addEventListener("click", () => {
+        if (state.activeModuleIdx < QUIZ_DATA.length - 1) {
+          switchModule(state.activeModuleIdx + 1);
+        } else {
+          showOverallSummary();
+        }
+      });
+
+      renderAll();
+    });
+
+    function switchModule(idx) {
+      state.activeModuleIdx = idx;
+      state.filter = "all";
+      document.getElementById("overallSummaryCard").classList.add("hidden");
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getModuleStats(mod) {
+      const ansMap = state.answers[mod.id] || {};
+      let answered = 0;
+      let correct = 0;
+      mod.questions.forEach(q => {
+        if (ansMap[q.num] !== undefined) {
+          answered++;
+          if (ansMap[q.num] === q.answer) correct++;
+        }
+      });
+      return { answered, correct, total: mod.questions.length };
+    }
+
+    function updateGlobalStats() {
+      let totalCorrect = 0, totalAnswered = 0, totalQuestions = 0;
+      QUIZ_DATA.forEach(m => {
+        const s = getModuleStats(m);
+        totalCorrect += s.correct;
+        totalAnswered += s.answered;
+        totalQuestions += s.total;
+      });
+      const acc = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+      document.getElementById("globalStats").textContent =
+        `Overall: ${totalCorrect} / ${totalQuestions} (${acc}% acc.)`;
+
+      const activeMod = QUIZ_DATA[state.activeModuleIdx];
+      const ms = getModuleStats(activeMod);
+      const pctDone = Math.round((ms.answered / ms.total) * 100);
+      const mAcc = ms.answered > 0 ? Math.round((ms.correct / ms.answered) * 100) : 0;
+      document.getElementById("stickyProgressFill").style.width = `${pctDone}%`;
+      document.getElementById("stickyModMetrics").textContent =
+        `${activeMod.badge}: ${ms.answered}/${ms.total} answered • ${ms.correct} correct (${mAcc}%)`;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById("moduleTabs");
+      container.innerHTML = "";
+      QUIZ_DATA.forEach((mod, idx) => {
+        const s = getModuleStats(mod);
+        const unitShort = mod.title.split(":")[0];
+        const topicShort = (mod.title.split(":")[1] || "").trim();
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "module-tab" + (idx === state.activeModuleIdx ? " active" : "");
+        btn.innerHTML = `
+          <div class="tab-top">
+            <span class="tab-badge">${escapeHtml(mod.badge)} &middot; ${escapeHtml(unitShort)}</span>
+            <span class="tab-score">${s.correct}/${s.total}</span>
+          </div>
+          <div class="tab-title" title="${escapeHtml(topicShort)}">${escapeHtml(topicShort)}</div>
+        `;
+        btn.addEventListener("click", () => switchModule(idx));
+        container.appendChild(btn);
+      });
+    }
+
+    function renderBanner() {
+      const mod = QUIZ_DATA[state.activeModuleIdx];
+      const s = getModuleStats(mod);
+      const banner = document.getElementById("moduleBanner");
+      banner.innerHTML = `
+        <div class="module-banner-top">
+          <div>
+            <h2>${escapeHtml(mod.badge)} &mdash; ${escapeHtml(mod.title)}</h2>
+            <p>${escapeHtml(mod.description)}</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="filter-group">
+            <button type="button" class="filter-btn ${state.filter === 'all' ? 'active' : ''}" data-filter="all">All (${s.total})</button>
+            <button type="button" class="filter-btn ${state.filter === 'unanswered' ? 'active' : ''}" data-filter="unanswered">Unanswered (${s.total - s.answered})</button>
+            <button type="button" class="filter-btn ${state.filter === 'correct' ? 'active' : ''}" data-filter="correct">Correct (${s.correct})</button>
+            <button type="button" class="filter-btn ${state.filter === 'wrong' ? 'active' : ''}" data-filter="wrong">Incorrect (${s.answered - s.correct})</button>
+          </div>
+          <button type="button" class="btn" id="resetModuleBtn">Reset ${escapeHtml(mod.badge)}</button>
+        </div>
+      `;
+
+      banner.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.getAttribute("data-filter");
+          renderBanner();
+          renderQuestions();
+        });
+      });
+
+      document.getElementById("resetModuleBtn").addEventListener("click", () => {
+        state.answers[mod.id] = {};
+        state.filter = "all";
+        renderAll();
+      });
+    }
+
+    function renderBottomNav() {
+      const idx = state.activeModuleIdx;
+      const totalMods = QUIZ_DATA.length;
+      const prevBtn = document.getElementById("prevModuleBtn");
+      const nextBtn = document.getElementById("nextModuleBtn");
+      const info = document.getElementById("bottomNavInfo");
+
+      prevBtn.disabled = idx === 0;
+      if (idx > 0) {
+        const prevUnit = QUIZ_DATA[idx - 1].title.split(":")[0];
+        prevBtn.innerHTML = `&larr; Previous Module (${escapeHtml(prevUnit)})`;
+      } else {
+        prevBtn.innerHTML = `&larr; Previous Module`;
+      }
+
+      const curUnit = QUIZ_DATA[idx].title.split(":")[0];
+      info.textContent = `Module ${idx + 1} of ${totalMods} (${curUnit})`;
+
+      if (idx < totalMods - 1) {
+        const nextUnit = QUIZ_DATA[idx + 1].title.split(":")[0];
+        nextBtn.innerHTML = `Next Module: ${escapeHtml(nextUnit)} &rarr;`;
+      } else {
+        nextBtn.innerHTML = `View Overall Summary &#10003;`;
+      }
+    }
+
+    function showOverallSummary() {
+      const card = document.getElementById("overallSummaryCard");
+      let totalCorrect = 0, totalAnswered = 0, totalQ = 0;
+      const itemsHtml = QUIZ_DATA.map((m, idx) => {
+        const s = getModuleStats(m);
+        totalCorrect += s.correct;
+        totalAnswered += s.answered;
+        totalQ += s.total;
+        const acc = s.answered > 0 ? Math.round((s.correct / s.answered) * 100) : 0;
+        return `
+          <div class="summary-item">
+            <strong>${escapeHtml(m.badge)} &middot; ${escapeHtml(m.title.split(":")[0])}</strong>
+            <span>${s.correct} / ${s.total} correct (${s.answered} answered, ${acc}%)</span>
+          </div>
+        `;
+      }).join("");
+
+      const overallPct = Math.round((totalCorrect / totalQ) * 100);
+      card.innerHTML = `
+        <h3>Overall Quiz Summary &mdash; ${totalCorrect} / ${totalQ} (${overallPct}%)</h3>
+        <div class="summary-grid">${itemsHtml}</div>
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="jumpMod1Btn">Back to Module 1 (Unit 5)</button>
+          <button type="button" class="btn" id="resetAllBtn">Reset All Modules</button>
+        </div>
+      `;
+      card.classList.remove("hidden");
+      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      document.getElementById("jumpMod1Btn").addEventListener("click", () => switchModule(0));
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        QUIZ_DATA.forEach(m => { state.answers[m.id] = {}; });
+        switchModule(0);
+      });
+    }
+
+    function handleSelectOption(modId, qNum, chosenIdx) {
+      if (state.answers[modId][qNum] !== undefined) return;
+      state.answers[modId][qNum] = chosenIdx;
+      updateGlobalStats();
+      renderTabs();
+      renderBanner();
+      renderQuestions();
+    }
+
+    function renderQuestions() {
+      const mod = QUIZ_DATA[state.activeModuleIdx];
+      const ansMap = state.answers[mod.id] || {};
+      const list = document.getElementById("questionsList");
+      list.innerHTML = "";
+
+      const filtered = mod.questions.filter(q => {
+        const userAns = ansMap[q.num];
+        if (state.filter === "unanswered") return userAns === undefined;
+        if (state.filter === "correct") return userAns !== undefined && userAns === q.answer;
+        if (state.filter === "wrong") return userAns !== undefined && userAns !== q.answer;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state">No questions match this filter in ${escapeHtml(mod.badge)}.</div>`;
+        return;
+      }
+
+      filtered.forEach(q => {
+        const userAns = ansMap[q.num];
+        const isAnswered = userAns !== undefined;
+        const isCorrect = isAnswered && userAns === q.answer;
+
+        const card = document.createElement("article");
+        card.className = "q-card" + (isAnswered ? (isCorrect ? " answered-correct" : " answered-wrong") : "");
+
+        const optionsHtml = q.options.map((optText, idx) => {
+          let cls = "option-btn";
+          if (isAnswered) {
+            if (idx === q.answer) cls += " opt-correct";
+            else if (idx === userAns) cls += " opt-wrong";
+          }
+          return `
+            <button type="button" class="${cls}" data-opt="${idx}" ${isAnswered ? "disabled" : ""}>
+              <span class="opt-letter">${LETTERS[idx]}</span>
+              <span>${escapeHtml(optText)}</span>
+            </button>
+          `;
+        }).join("");
+
+        let feedbackHtml = "";
+        if (isAnswered) {
+          const correctLetter = LETTERS[q.answer];
+          const correctText = escapeHtml(q.options[q.answer]);
+          feedbackHtml = `
+            <div class="feedback-box ${isCorrect ? "fb-correct" : "fb-wrong"}">
+              <div class="fb-status">${isCorrect ? "✓ Correct!" : "✗ Incorrect"}</div>
+              <div class="fb-answer">Correct Answer: ${correctLetter} &mdash; ${correctText}</div>
+              <div class="fb-explain"><strong>Explanation:</strong> ${escapeHtml(q.explanation)}</div>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">Q${q.num} of 40</span>
+            <span class="q-topic">${escapeHtml(q.topic)}</span>
+          </div>
+          <div class="q-stem">${escapeHtml(q.q)}</div>
+          <div class="options-grid">${optionsHtml}</div>
+          ${feedbackHtml}
+        `;
+
+        if (!isAnswered) {
+          card.querySelectorAll(".option-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+              handleSelectOption(mod.id, q.num, parseInt(btn.getAttribute("data-opt"), 10));
+            });
+          });
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      updateGlobalStats();
+      renderTabs();
+      renderBanner();
+      renderQuestions();
+      renderBottomNav();
+    }
+  </script>
+</body>
+</html>
